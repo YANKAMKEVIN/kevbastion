@@ -14,6 +14,7 @@ export interface HudCallbacks {
   onCancel(): void;
   onMenu(): void;
   onSpeed(): void;
+  onPick(id: string): void;
 }
 
 export interface PreviewLine {
@@ -45,16 +46,18 @@ export class Hud {
   private preview: HTMLElement;
   private bannerEl: HTMLElement;
   private toastEl: HTMLElement;
+  private roster: HTMLElement;
   speedBtn: HTMLButtonElement;
 
   constructor(parent: HTMLElement, private cb: HudCallbacks) {
     this.objective = h('div', { class: 'hud-objective' });
     this.turn = h('div', { class: 'hud-turn' });
+    this.roster = h('div', { class: 'hud-roster' });
     this.speedBtn = h('button', { class: 'btn-icon', 'aria-label': 'Vitesse', onclick: () => cb.onSpeed(), html: icon('vitesse', 22) });
     this.top = h(
       'header',
       { class: 'hud-top' },
-      h('div', { class: 'hud-top-info' }, this.turn, this.objective),
+      h('div', { class: 'hud-top-info' }, this.turn, this.objective, this.roster),
       h('div', { class: 'hud-top-btns' }, this.speedBtn, h('button', { class: 'btn-icon', 'aria-label': 'Menu', 'data-testid': 'menu', onclick: () => cb.onMenu(), html: icon('menu', 22) })),
     );
     this.panel = h('div', { class: 'hud-unit' });
@@ -72,6 +75,23 @@ export class Hud {
   setTop(turnText: string, objectiveText: string): void {
     this.turn.textContent = turnText;
     this.objective.textContent = objectiveText;
+  }
+
+  /** Mini-portraits des héros : qui peut encore agir ce tour. */
+  setRoster(heroes: { id: string; kind: string; ready: boolean; hp: number; maxHp: number }[], selected: string | null): void {
+    clear(this.roster);
+    for (const u of heroes) {
+      const b = h('button', {
+        class: `roster-hero ${u.ready ? 'ready' : 'done'} ${u.id === selected ? 'sel' : ''}`,
+        'aria-label': u.kind,
+        'data-testid': `roster-${u.id}`,
+        onclick: () => this.cb.onPick(u.id),
+      });
+      const img = h('img', { src: assetUrl(portraitPath(u.kind)), alt: '' });
+      img.onerror = () => img.classList.add('missing');
+      b.append(img, h('span', { class: 'roster-hp', style: `width:${Math.round((u.hp / u.maxHp) * 100)}%` }));
+      this.roster.append(b);
+    }
   }
 
   setSpeed(speed: number): void {

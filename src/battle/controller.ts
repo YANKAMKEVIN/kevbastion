@@ -1,6 +1,6 @@
 import { nextAiActions } from '../core/ai';
 import { applyAction, canAct, getUnit, livingUnits, moveRange, validTargets } from '../core/battle';
-import { fromKey, key, pathTo, reachable, samePos, unitAt } from '../core/grid';
+import { key, pathTo, reachable, samePos, unitAt } from '../core/grid';
 import { areaOf, getSkill, targetTiles } from '../core/skills';
 import type { Action, BattleEvent, BattleState, Pos, Unit } from '../core/types';
 import type { MissionDef } from '../data/missions';
@@ -11,6 +11,7 @@ import { BoardRenderer, emptyHighlights } from '../render/board';
 import { pickTile, type Pt } from '../render/iso';
 import { Hud } from '../ui/hud';
 import { animateEvents } from './animate';
+import { objectiveText, threatTiles } from './info';
 import { previewSkill } from './preview';
 
 export interface BattleHost {
@@ -24,24 +25,6 @@ export interface BattleHost {
 }
 
 type Mode = 'idle' | 'unit' | 'target' | 'busy';
-
-export function objectiveText(state: BattleState): string {
-  const o = state.objective;
-  switch (o.type) {
-    case 'aneantir':
-      return `Vaincre tous les ennemis (${livingUnits(state, 'rouille').filter((u) => !u.isObject).length} restants)`;
-    case 'survivre':
-      return `Survivre jusqu’à la fin du tour ${o.turns}`;
-    case 'proteger':
-      return `Protéger le phare pendant ${o.turns} tours`;
-    case 'atteindre':
-      return 'Atteindre la zone dorée avec un héros';
-    case 'boss':
-      return 'Abattre le Colosse de Rouille';
-    case 'detruire':
-      return `Briser les noyaux de braise (${livingUnits(state, 'rouille').filter((u) => u.isObject).length} restants)`;
-  }
-}
 
 /** Orchestration d'un combat : entrées joueur, IA, animations, interface. */
 export class BattleController {
@@ -75,6 +58,9 @@ export class BattleController {
       onCancel: () => this.cancelTarget(),
       onMenu: () => host.onMenu(),
       onSpeed: () => this.hud.setSpeed(host.cycleSpeed()),
+      onPick: (id) => {
+        if (this.mode !== 'busy' && this.state.phase === 'heros') this.select(id);
+      },
     });
     this.hud.setSpeed(host.speed());
     this.renderer.setBattle(state, mission.biome);
@@ -89,6 +75,7 @@ export class BattleController {
       },
       zoom: (c, f) => this.renderer.camera.zoomAt(c, f),
     });
+    window.addEventListener('keydown', this.onKey);
     this.resizeObs = new ResizeObserver(() => this.resize(true));
     this.resizeObs.observe(root);
     this.resize(true);
@@ -104,10 +91,38 @@ export class BattleController {
   destroy(): void {
     cancelAnimationFrame(this.raf);
     this.detach();
+    window.removeEventListener('keydown', this.onKey);
     this.resizeObs.disconnect();
     this.hud.destroy();
     this.canvas.remove();
   }
+
+  /** Raccourcis clavier (bureau) : 1-3 compétences, Espace attendre, Entrée fin du tour, Échap annuler, Tab héros suivant. */
+  private onKey = (e: KeyboardEvent): void => {
+    if (this.mode === 'busy' || this.state.phase !== 'heros' || e.target instanceof HTMLInputElement) return;
+    const u = this.unit;
+    if (['1', '2', '3'].includes(e.key) && u && u.team === 'heros') {
+      const id = u.skills[Number(e.key) - 1];
+      if (id) this.chooseSkill(id);
+    } else if (e.key === 'Escape') {
+      if (this.mode === 'target') this.cancelTarget();
+      else this.select(null);
+    } else if (e.key === ' ' && u && canAct(this.state, u)) {
+      e.preventDefault();
+      void this.run([{ type: 'wait', unitId: u.id }]);
+    } else if (e.key === 'Enter') {
+      if (this.mode === 'target' && this.pending) this.confirm();
+      else this.endTurn();
+    } else if (e.key.toLowerCase() === 'z' && u?.moved && !u.acted) {
+      void this.run([{ type: 'undoMove', unitId: u.id }]);
+    } else if (e.key === 'Tab') {
+      e.preventDefault();
+      const ready = livingUnits(this.state, 'heros').filter((x) => canAct(this.state, x));
+      const i = ready.findIndex((x) => x.id === this.selected);
+      const next = ready[(i + 1) % Math.max(1, ready.length)];
+      if (next) this.select(next.id);
+    }
+  };
 
   private resize(refit: boolean): void {
     const dpr = Math.min(2, window.devicePixelRatio || 1);
@@ -187,6 +202,10 @@ export class BattleController {
     const turnText = `Tour ${s.turn} / ${s.objective.type === 'survivre' || s.objective.type === 'proteger' ? s.objective.turns : s.turnLimit}`;
     this.hud.setTop(turnText, objectiveText(s));
     const ready = livingUnits(s, 'heros').filter((x) => canAct(s, x));
+    this.hud.setRoster(
+      livingUnits(s, 'heros').filter((x) => !x.isObject).map((x) => ({ id: x.id, kind: x.kind, ready: canAct(s, x), hp: x.hp, maxHp: x.maxHp })),
+      this.selected,
+    );
     this.hud.setEndTurn(s.phase === 'heros' && this.mode !== 'busy' && !s.outcome, ready.length === 0);
     this.hud.setBusy(this.mode === 'busy');
     if (this.mode === 'target' && this.pending && this.skill && u) this.hud.showPreview(previewSkill(s, u.id, this.skill, this.pending));
@@ -380,19 +399,4 @@ export class BattleController {
 
 function previewArea(s: BattleState, u: Unit, skillId: string, target: Pos): Pos[] {
   return areaOf(s.map, getSkill(skillId), u.pos, target);
-}
-
-/** Cases qu'un ennemi peut frapper au prochain tour (portée de menace). */
-export function threatTiles(s: BattleState, u: Unit): Set<number> {
-  const out = new Set<number>();
-  const reach = reachable(s.map, s.units.filter((x) => x.team === u.team), u, u.mov);
-  for (const k of reach.cost.keys()) {
-    const from = fromKey(k);
-    for (const id of u.skills) {
-      const sk = getSkill(id);
-      if (sk.targets === 'soi' && sk.shape === 'soi') continue;
-      for (const p of targetTiles(s.map, sk, from)) out.add(key(p));
-    }
-  }
-  return out;
 }
