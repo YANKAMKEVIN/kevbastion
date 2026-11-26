@@ -1,0 +1,199 @@
+import { getSkill } from '../core/skills';
+import type { StatusKind, Unit } from '../core/types';
+import { ENEMIES, HEROES } from '../data/units';
+import { assetUrl, portraitPath } from '../render/assets';
+import { clear, h } from './dom';
+import { icon } from './icons';
+
+export interface HudCallbacks {
+  onSkill(id: string): void;
+  onWait(): void;
+  onUndo(): void;
+  onEndTurn(): void;
+  onConfirm(): void;
+  onCancel(): void;
+  onMenu(): void;
+  onSpeed(): void;
+}
+
+export interface PreviewLine {
+  name: string;
+  value: string;
+  kind: 'degats' | 'soin' | 'statut';
+  ko: boolean;
+  tags: string[];
+}
+
+const STATUS_NAME: Record<StatusKind, string> = {
+  provoque: 'Provoqué', etourdi: 'Étourdi', brulure: 'Brûlure', garde: 'Garde', inspire: 'Inspiré', hate: 'Hâte',
+};
+
+export function unitName(u: Unit): string {
+  if (u.team === 'heros' && !u.isObject) return HEROES[u.kind as keyof typeof HEROES]?.name ?? u.kind;
+  return ENEMIES[u.kind as keyof typeof ENEMIES]?.name ?? u.kind;
+}
+
+/** Interface de combat (DOM au-dessus du canvas). */
+export class Hud {
+  root: HTMLElement;
+  private top: HTMLElement;
+  private objective: HTMLElement;
+  private turn: HTMLElement;
+  private panel: HTMLElement;
+  private actions: HTMLElement;
+  private endBtn: HTMLButtonElement;
+  private preview: HTMLElement;
+  private bannerEl: HTMLElement;
+  private toastEl: HTMLElement;
+  speedBtn: HTMLButtonElement;
+
+  constructor(parent: HTMLElement, private cb: HudCallbacks) {
+    this.objective = h('div', { class: 'hud-objective' });
+    this.turn = h('div', { class: 'hud-turn' });
+    this.speedBtn = h('button', { class: 'btn-icon', 'aria-label': 'Vitesse', onclick: () => cb.onSpeed(), html: icon('vitesse', 22) });
+    this.top = h(
+      'header',
+      { class: 'hud-top' },
+      h('div', { class: 'hud-top-info' }, this.turn, this.objective),
+      h('div', { class: 'hud-top-btns' }, this.speedBtn, h('button', { class: 'btn-icon', 'aria-label': 'Menu', 'data-testid': 'menu', onclick: () => cb.onMenu(), html: icon('menu', 22) })),
+    );
+    this.panel = h('div', { class: 'hud-unit' });
+    this.actions = h('div', { class: 'hud-actions' });
+    this.endBtn = h('button', { class: 'btn-end', 'data-testid': 'fin-tour', onclick: () => cb.onEndTurn() });
+    this.endBtn.innerHTML = `${icon('fin', 20)}<span>Fin du tour</span>`;
+    this.preview = h('div', { class: 'hud-preview hidden' });
+    this.bannerEl = h('div', { class: 'banner hidden' });
+    this.toastEl = h('div', { class: 'toast hidden' });
+    const bottom = h('footer', { class: 'hud-bottom' }, this.panel, this.actions, this.endBtn);
+    this.root = h('div', { class: 'hud' }, this.top, this.preview, this.bannerEl, this.toastEl, bottom);
+    parent.append(this.root);
+  }
+
+  setTop(turnText: string, objectiveText: string): void {
+    this.turn.textContent = turnText;
+    this.objective.textContent = objectiveText;
+  }
+
+  setSpeed(speed: number): void {
+    this.speedBtn.dataset.speed = String(speed);
+    this.speedBtn.title = `Vitesse ×${speed}`;
+  }
+
+  setEndTurn(enabled: boolean, pulse: boolean): void {
+    this.endBtn.disabled = !enabled;
+    this.endBtn.classList.toggle('pulse', pulse && enabled);
+  }
+
+  showUnit(u: Unit | null, opts: { own: boolean; activeSkill: string | null; canAct: boolean }): void {
+    clear(this.panel);
+    clear(this.actions);
+    this.panel.classList.toggle('empty', !u);
+    if (!u) {
+      this.panel.append(h('div', { class: 'hud-hint' }, 'Touchez un héros pour le sélectionner.'));
+      return;
+    }
+    const img = h('img', { class: 'portrait', alt: '', src: assetUrl(portraitPath(u.kind)) });
+    img.onerror = () => img.classList.add('missing');
+    const ratio = u.hp / u.maxHp;
+    this.panel.append(
+      h('div', { class: `portrait-frame ${u.team}` }, img),
+      h(
+        'div',
+        { class: 'unit-info' },
+        h('div', { class: 'unit-name' }, unitName(u), h('span', { class: 'unit-level' }, `Niv. ${u.level}`)),
+        h('div', { class: 'hpbar' }, h('div', { class: `hpfill ${u.team}`, style: `width:${Math.round(ratio * 100)}%` }), h('span', {}, `${u.hp} / ${u.maxHp}`)),
+        h(
+          'div',
+          { class: 'unit-stats' },
+          h('span', { title: 'Attaque' }, `⚔ ${u.atk}`),
+          h('span', { title: 'Défense' }, `⛨ ${u.def}`),
+          h('span', { title: 'Déplacement' }, `➜ ${u.mov}`),
+          ...u.statuses.map((s) => h('span', { class: `chip st-${s.kind}` }, STATUS_NAME[s.kind])),
+        ),
+      ),
+    );
+    if (!opts.own) {
+      const s = u.skills.map((id) => getSkill(id));
+      this.actions.append(
+        h('div', { class: 'foe-skills' }, ...s.map((sk) => h('div', { class: 'foe-skill' }, h('b', {}, sk.name), ' — ', sk.desc))),
+      );
+      return;
+    }
+    for (const id of u.skills) {
+      const sk = getSkill(id);
+      const cd = u.cooldowns[id] ?? 0;
+      const btn = h('button', {
+        class: `skill ${opts.activeSkill === id ? 'active' : ''}`,
+        'data-skill': id,
+        disabled: !opts.canAct || cd > 0,
+        title: sk.desc,
+        onclick: () => this.cb.onSkill(id),
+      });
+      btn.innerHTML = `${icon(sk.icon, 26)}<span class="skill-name">${sk.name}</span>${cd > 0 ? `<span class="cd">${cd}</span>` : ''}`;
+      this.actions.append(btn);
+    }
+    const wait = h('button', { class: 'skill minor', 'data-testid': 'attendre', disabled: !opts.canAct, onclick: () => this.cb.onWait() });
+    wait.innerHTML = `${icon('attendre', 22)}<span class="skill-name">Attendre</span>`;
+    this.actions.append(wait);
+    if (u.moved && !u.acted && u.lastPos) {
+      const undo = h('button', { class: 'skill minor', onclick: () => this.cb.onUndo() });
+      undo.innerHTML = `${icon('annuler', 22)}<span class="skill-name">Annuler</span>`;
+      this.actions.append(undo);
+    }
+  }
+
+  showSkillHelp(skillId: string | null): void {
+    if (!skillId) return;
+    const sk = getSkill(skillId);
+    this.toast(`${sk.name} : ${sk.desc}`);
+  }
+
+  showPreview(lines: PreviewLine[] | null): void {
+    clear(this.preview);
+    this.preview.classList.toggle('hidden', !lines);
+    if (!lines) return;
+    const list = h('div', { class: 'preview-list' });
+    if (lines.length === 0) list.append(h('div', { class: 'preview-line' }, 'Aucune cible dans la zone.'));
+    for (const l of lines)
+      list.append(
+        h(
+          'div',
+          { class: `preview-line ${l.kind}` },
+          h('span', { class: 'pl-name' }, l.name),
+          h('span', { class: 'pl-val' }, l.value, l.ko ? h('em', {}, ' KO') : null),
+          l.tags.length ? h('span', { class: 'pl-tags' }, l.tags.join(' · ')) : null,
+        ),
+      );
+    this.preview.append(
+      list,
+      h(
+        'div',
+        { class: 'preview-btns' },
+        h('button', { class: 'btn ghost', onclick: () => this.cb.onCancel() }, 'Retour'),
+        h('button', { class: 'btn primary', 'data-testid': 'confirmer', onclick: () => this.cb.onConfirm() }, 'Confirmer'),
+      ),
+    );
+  }
+
+  banner(title: string, sub: string, cls = ''): void {
+    this.bannerEl.className = `banner show ${cls}`;
+    this.bannerEl.innerHTML = '';
+    this.bannerEl.append(h('div', { class: 'banner-title' }, title), h('div', { class: 'banner-sub' }, sub));
+    window.setTimeout(() => this.bannerEl.classList.remove('show'), 1300);
+  }
+
+  toast(text: string, ms = 2600): void {
+    this.toastEl.textContent = text;
+    this.toastEl.className = 'toast show';
+    window.clearTimeout(Number(this.toastEl.dataset.t ?? 0));
+    this.toastEl.dataset.t = String(window.setTimeout(() => (this.toastEl.className = 'toast hidden'), ms));
+  }
+
+  setBusy(busy: boolean): void {
+    this.root.classList.toggle('busy', busy);
+  }
+
+  destroy(): void {
+    this.root.remove();
+  }
+}

@@ -1,0 +1,190 @@
+import type { MissionDef } from './missions';
+import type { Pos } from '../core/types';
+
+const P = (x: number, y: number): Pos => ({ x, y });
+
+export const MISSIONS_B: MissionDef[] = [
+  {
+    id: 'm5', index: 5, biome: 'marais', name: 'Brumes',
+    pitch: 'Dans les marais, des essaims volants. Sacha la Lame-vent entre en scène.',
+    intro: [
+      { who: 'sacha', text: 'Vous faites beaucoup de bruit pour des sauveurs. Les essaims vous ont entendus.' },
+      { who: 'sacha', text: 'Je frappe vite et loin. Laissez-moi les blessés, mon Coup de grâce s’en charge.' },
+      { who: 'tobias', text: 'Attention au marais, on s’y enlise. Restez sur la terre ferme.' },
+    ],
+    outro: [{ who: 'sacha', text: 'Pas mal. Je vous suis jusqu’au prochain phare. Pour voir.' }],
+    map: {
+      terrain: ['mmhhhmmmh', 'mhhhhhmmh', 'hhfmmhhhh', 'hhfmmhfhh', 'hhhhhhfhh', 'hmmhhhhhm', 'hhhhmmhhm', 'hhhhmhhhh', 'hhhhhhhhh'],
+      heights: ['000110000', '001110000', '000000011', '000000011', '000000000', '000000000', '110000000', '110000000', '000000000'],
+      props: ['........P', '.P.......', '.........', '.........', '....R....', '........P', '.........', '..P......', '.........'],
+    },
+    deploy: [P(0, 6), P(1, 7), P(2, 8), P(0, 8)],
+    enemies: [
+      { kind: 'essaim', pos: P(6, 1), level: 2 },
+      { kind: 'essaim', pos: P(7, 2), level: 2 },
+      { kind: 'rouillard', pos: P(5, 2), level: 3 },
+      { kind: 'rouillard', pos: P(7, 4), level: 3 },
+      { kind: 'chaudron', pos: P(8, 3), level: 2 },
+    ],
+    spawns: [{ turn: 3, kind: 'essaim', pos: P(8, 0), level: 2 }, { turn: 4, kind: 'essaim', pos: P(8, 8), level: 2 }],
+    objective: { type: 'aneantir' }, parTurns: 6, turnLimit: 15, squadSize: 4, unlocks: 'sacha',
+    marker: { x: 50, y: 50 },
+  },
+  {
+    id: 'm6', index: 6, biome: 'marais', name: 'Le gué englouti',
+    pitch: 'Tenez le gué pendant 7 tours, le temps que les villageois fuient.',
+    intro: [
+      { who: 'maelle', text: 'Les villageois traversent le gué derrière nous. Il faut tenir sept tours.' },
+      { who: 'brune', text: 'Ma Provocation attire les golems sur moi. Tobias, garde-moi en vie.' },
+    ],
+    outro: [{ who: 'tobias', text: 'Tout le monde est passé. Le phare des marais brille à nouveau grâce à eux.' }],
+    map: {
+      terrain: ['hhhhhhhhh', 'hhmhhhmhh', 'hhhhhhhhh', 'eehhhhhee', 'eeehhheee', 'eehhhhhee', 'hhhhhhhhh', 'hfhhhhhfh', 'hhhhhhhhh'],
+      heights: ['000000000', '000000000', '000000000', '000000000', '000000000', '000111000', '001111100', '001111100', '000000000'],
+      props: ['.........', '.........', '..R...R..', '.........', '.........', '.........', '.........', '.........', '...X.X...'],
+    },
+    deploy: [P(3, 6), P(4, 5), P(5, 6), P(4, 7)],
+    enemies: [
+      { kind: 'rouillard', pos: P(2, 1), level: 3 },
+      { kind: 'rouillard', pos: P(6, 1), level: 3 },
+      { kind: 'arbaletrier', pos: P(4, 0), level: 3 },
+    ],
+    spawns: [
+      { turn: 2, kind: 'essaim', pos: P(0, 0), level: 3 },
+      { turn: 2, kind: 'rouillard', pos: P(8, 0), level: 3 },
+      { turn: 3, kind: 'chaudron', pos: P(4, 0), level: 3 },
+      { turn: 4, kind: 'rouillard', pos: P(1, 0), level: 3 },
+      { turn: 5, kind: 'essaim', pos: P(8, 1), level: 3 },
+      { turn: 5, kind: 'sentinelle', pos: P(4, 1), level: 2 },
+      { turn: 6, kind: 'rouillard', pos: P(7, 0), level: 3 },
+    ],
+    objective: { type: 'survivre', turns: 7 }, parTurns: 7, turnLimit: 7, squadSize: 4,
+    marker: { x: 58, y: 42 },
+  },
+  {
+    id: 'm7', index: 7, biome: 'forge', name: 'Cheminées',
+    pitch: 'Les forges crachent des golems. Détruisez la garnison des cheminées.',
+    intro: [
+      { who: 'isko', text: 'L’air brûle ici. Les Chaudrons crachent de la braise en croix, écartez-vous.' },
+      { who: 'sacha', text: 'Les Sentinelles sont des murs. Contournez-les, frappez ce qu’elles protègent.' },
+    ],
+    outro: [{ who: 'brune', text: 'La garnison est tombée. Au cœur de la fonderie, les noyaux de braise nous attendent.' }],
+    map: {
+      terrain: ['cccccpccc', 'cpccccccc', 'cccppcccc', 'ccpppcccc', 'ccccccccc', 'ccccppccc', 'cccccpccc', 'ppccccccc', 'ppccccccc'],
+      heights: ['111100111', '111100111', '000000111', '000000000', '000000000', '000000000', '110000000', '110000000', '000000000'],
+      props: ['..U......', '......B..', '.........', '......U..', '..B......', '.........', '....U....', '.........', '.........'],
+    },
+    deploy: [P(0, 6), P(1, 7), P(0, 8), P(2, 8)],
+    enemies: [
+      { kind: 'sentinelle', pos: P(5, 3), level: 3 },
+      { kind: 'chaudron', pos: P(7, 1), level: 3 },
+      { kind: 'chaudron', pos: P(1, 1), level: 3 },
+      { kind: 'arbaletrier', pos: P(8, 2), level: 4 },
+      { kind: 'rouillard', pos: P(3, 2), level: 4 },
+      { kind: 'rouillard', pos: P(6, 5), level: 4 },
+    ],
+    spawns: [{ turn: 4, kind: 'rouillard', pos: P(8, 4), level: 4 }],
+    objective: { type: 'aneantir' }, parTurns: 7, turnLimit: 15, squadSize: 4,
+    marker: { x: 76, y: 46 },
+  },
+  {
+    id: 'm8', index: 8, biome: 'forge', name: 'Cœur de la fonderie',
+    pitch: 'Brisez les trois noyaux de braise qui alimentent la fonderie.',
+    intro: [
+      { who: 'maelle', text: 'Trois noyaux de braise. Tant qu’ils battent, la fonderie produit des golems.' },
+      { who: 'tobias', text: 'Pas besoin de tout raser. Visez les noyaux, et vite.' },
+    ],
+    outro: [
+      { who: 'narrateur', text: 'Les noyaux s’éteignent un à un. Le phare des forges se rallume dans un grondement.' },
+      { who: 'sacha', text: 'Il ne reste que la citadelle. Et ce qui dort dedans.' },
+    ],
+    map: {
+      terrain: ['ccccccccc', 'ccpcccpcc', 'ccccccccc', 'ccccpcccc', 'cccpppccc', 'ccccpcccc', 'ccccccccc', 'pccccccpp', 'ppcccccpp'],
+      heights: ['112111211', '111111111', '000000000', '000000000', '000111000', '000000000', '000000000', '000000000', '000000000'],
+      props: ['.........', '.........', '...U.U...', '.........', '.........', '.B.....B.', '.........', '.........', '.........'],
+    },
+    deploy: [P(3, 8), P(4, 8), P(5, 8), P(4, 7)],
+    enemies: [
+      { kind: 'noyau', pos: P(2, 0), level: 3 },
+      { kind: 'noyau', pos: P(6, 0), level: 3 },
+      { kind: 'noyau', pos: P(4, 4), level: 3 },
+      { kind: 'sentinelle', pos: P(4, 3), level: 3 },
+      { kind: 'chaudron', pos: P(4, 1), level: 4 },
+      { kind: 'rouillard', pos: P(1, 2), level: 4 },
+      { kind: 'rouillard', pos: P(7, 2), level: 4 },
+      { kind: 'arbaletrier', pos: P(0, 0), level: 4 },
+      { kind: 'arbaletrier', pos: P(8, 0), level: 4 },
+    ],
+    spawns: [
+      { turn: 3, kind: 'essaim', pos: P(0, 1), level: 4 },
+      { turn: 3, kind: 'essaim', pos: P(8, 1), level: 4 },
+      { turn: 6, kind: 'rouillard', pos: P(4, 0), level: 4 },
+    ],
+    objective: { type: 'detruire' }, parTurns: 7, turnLimit: 14, squadSize: 4,
+    marker: { x: 84, y: 34 },
+  },
+  {
+    id: 'm9', index: 9, biome: 'citadelle', name: 'Les remparts de cuivre',
+    pitch: 'Prenez d’assaut les remparts de la citadelle.',
+    intro: [
+      { who: 'brune', text: 'Les remparts. Derrière, le Colosse. On ne laisse personne derrière nous.' },
+      { who: 'isko', text: 'Leurs arbalétriers tiennent les hauteurs. Il faudra les déloger.' },
+    ],
+    outro: [{ who: 'narrateur', text: 'Les portes de cuivre s’ouvrent dans un grincement. Quelque chose d’énorme s’éveille.' }],
+    map: {
+      terrain: ['ppppppppp', 'ppcpppcpp', 'ppppppppp', 'hhhhphhhh', 'hhhhphhhh', 'hhfhhhfhh', 'hhhhhhhhh', 'hhhhhhhhh', 'hhhhhhhhh'],
+      heights: ['222222222', '222222222', '111111111', '000010000', '000000000', '000000000', '000000000', '000000000', '000000000'],
+      props: ['.C.....C.', '.........', '..C...C..', '.........', '.........', '.........', '..R...R..', '.........', '.........'],
+    },
+    deploy: [P(3, 8), P(4, 7), P(5, 8), P(4, 8)],
+    enemies: [
+      { kind: 'arbaletrier', pos: P(1, 1), level: 5 },
+      { kind: 'arbaletrier', pos: P(7, 1), level: 5 },
+      { kind: 'arbaletrier', pos: P(4, 0), level: 5 },
+      { kind: 'sentinelle', pos: P(4, 2), level: 4 },
+      { kind: 'chaudron', pos: P(2, 1), level: 5 },
+      { kind: 'rouillard', pos: P(2, 3), level: 5 },
+      { kind: 'rouillard', pos: P(6, 3), level: 5 },
+    ],
+    spawns: [
+      { turn: 3, kind: 'essaim', pos: P(0, 0), level: 5 },
+      { turn: 4, kind: 'rouillard', pos: P(8, 2), level: 5 },
+    ],
+    objective: { type: 'aneantir' }, parTurns: 8, turnLimit: 16, squadSize: 4,
+    marker: { x: 60, y: 16 },
+  },
+  {
+    id: 'm10', index: 10, biome: 'citadelle', name: 'Le Colosse de Rouille',
+    pitch: 'Abattez le Colosse et rallumez le dernier phare.',
+    intro: [
+      { who: 'colosse', text: 'PETITES… LUMIÈRES… LA ROUILLE… EST… ÉTERNELLE.' },
+      { who: 'maelle', text: 'Son cœur de braise est à nu. Tout ce qu’on a, on le met dedans.' },
+      { who: 'brune', text: 'Compagnie de la Lanterne ! Une dernière fois !' },
+    ],
+    outro: [
+      { who: 'narrateur', text: 'Le Colosse s’effondre. Sa braise s’éteint, et le dernier phare de Verdaille s’embrase.' },
+      { who: 'tobias', text: 'Regardez la mer… Toutes les lumières sont revenues.' },
+      { who: 'narrateur', text: 'La Compagnie de la Lanterne a sauvé l’archipel. Merci d’avoir joué à Kevbastion.' },
+    ],
+    map: {
+      terrain: ['ppppppppp', 'ppppppppp', 'pcpppppcp', 'ppppppppp', 'ppppppppp', 'ppppppppp', 'pcpppppcp', 'ppppppppp', 'ppppppppp'],
+      heights: ['111111111', '111111111', '110000011', '100000001', '100000001', '100000001', '110000011', '000000000', '000000000'],
+      props: ['B.......B', '.........', '.........', '.........', '.........', '.........', '.........', '.C.....C.', '.........'],
+    },
+    deploy: [P(3, 8), P(4, 8), P(5, 8), P(4, 7)],
+    enemies: [
+      { kind: 'colosse', pos: P(4, 1), level: 5 },
+      { kind: 'sentinelle', pos: P(2, 2), level: 5 },
+      { kind: 'sentinelle', pos: P(6, 2), level: 5 },
+      { kind: 'arbaletrier', pos: P(0, 1), level: 5 },
+      { kind: 'arbaletrier', pos: P(8, 1), level: 5 },
+    ],
+    spawns: [
+      { turn: 4, kind: 'rouillard', pos: P(0, 4), level: 5 },
+      { turn: 4, kind: 'rouillard', pos: P(8, 4), level: 5 },
+      { turn: 7, kind: 'chaudron', pos: P(4, 0), level: 5 },
+    ],
+    objective: { type: 'boss' }, parTurns: 8, turnLimit: 18, squadSize: 4,
+    marker: { x: 42, y: 12 },
+  },
+];

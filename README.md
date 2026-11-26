@@ -1,0 +1,43 @@
+# Kevbastion — Les Phares de Verdaille
+
+Jeu **original** de tactique au tour par tour sur grille isométrique, jouable dans le navigateur sur ordinateur **et** sur mobile (tactile).
+
+> L’archipel de Verdaille s’est éteint. La Rouille, une corruption mécanique, anime des golems de cuivre vert-de-gris au cœur de braise violette. Menez la **Compagnie de la Lanterne** à travers 10 missions pour rallumer les phares.
+
+**Jouer :** https://yankamkevin.github.io/kevbastion/
+
+## Le jeu
+
+- **5 héros** aux rôles distincts, 3 compétences chacun (15 compétences au total) :
+  Brune la Rempart (tank, repousse, provoque), Isko l’Éclaireur (tir à distance, zone), Maëlle l’Arcaniste des marées (magie, repousse, étourdit), Tobias l’Herboriste (soins, inspiration), Sacha la Lame-vent (mobilité, exécution).
+- **La Rouille** : 6 types d’ennemis + objets (Rouillard, Arbalétrier, Chaudron, Sentinelle, Essaim volant, Colosse de Rouille en boss) avec une IA qui évalue chaque déplacement × compétence × cible.
+- **10 missions** sur 5 îles avec des objectifs variés : anéantir, protéger le phare, atteindre le sommet, survivre, briser des noyaux, abattre le boss. Renforts, dialogues illustrés, 3 étoiles par mission.
+- **Tactique lisible** : dégâts déterministes avec aperçu exact avant de confirmer, bonus de hauteur, encerclement, couvert de forêt, poussées contre les obstacles (choc + étourdissement), zone de menace de chaque ennemi.
+- **Progression** : expérience et niveaux, améliorations au campement (vigueur, force, armure) payées en éclats, composition de l’escouade.
+- 3 difficultés, vitesses d’animation, annulation du déplacement, reprise d’un combat en cours.
+
+## Technique
+
+| Sujet | Choix |
+| --- | --- |
+| Langage | TypeScript strict (`strict`, `noUncheckedIndexedAccess`), aucun `any` |
+| Architecture | `core/` moteur pur sans DOM (grille, compétences, combat, phases, IA, progression, sauvegarde) · `data/` héros, ennemis, missions · `render/` rendu canvas isométrique · `battle/` contrôleur et animations · `ui/` écrans DOM · `platform/` stockage, gestes, crochet de test |
+| Rendu | Canvas 2D isométrique, textures de cases pré-rendues, tri par profondeur, particules plafonnées, DPR limité à 2 |
+| Sons | Synthèse WebAudio (aucun fichier audio à télécharger), musique générative par biome |
+| Sauvegarde | Enveloppe versionnée `{game, version, savedAt, checksum, data}`, migrations successives (v1 → v2), assainissement champ par champ, copie de secours automatique, repli mémoire si `localStorage` est indisponible, sauvegarde du combat en cours à chaque tour |
+| Mobile | Gestes unifiés (toucher, glisser, pincer), interface adaptée portrait/paysage, zones sûres, images WebP légères, rendu suspendu quand l’onglet est caché |
+| Tests | Vitest : 174 tests unitaires (moteur, IA, objectifs, sauvegarde, données des missions, aperçu) dont un **bot qui termine toute la campagne** en facile et normal · Playwright : parcours joués à la main sur bureau et mobile + **parcours complet des 10 missions par le bot à travers les vrais écrans** |
+| CI | GitHub Actions bloquante : types → lint → tests → build → e2e → publication Pages |
+
+```bash
+npm install
+npm run dev        # serveur de développement
+npm run check      # types + lint + tests + build
+npm run e2e        # tests de bout en bout (Playwright)
+```
+
+## Direction artistique
+
+Illustrations peintes générées pour le jeu avec un « ADN » de style verrouillé (palette nuit / prune / or lanterne / ivoire / garance / sarcelle pour les héros, cuivre vert-de-gris et braise violette pour la Rouille). Les invites sont dans `art/`. `npm run art -- <dossier_png>` les détoure, recadre et convertit en WebP.
+
+Œuvre originale : aucun personnage, nom ou élément visuel n’est repris d’un jeu existant.

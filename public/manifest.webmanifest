@@ -1,0 +1,10 @@
+{
+  "name": "Kevbastion — Les Phares de Verdaille",
+  "short_name": "Kevbastion",
+  "start_url": "./",
+  "display": "fullscreen",
+  "orientation": "any",
+  "background_color": "#141A2E",
+  "theme_color": "#141A2E",
+  "icons": [{ "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml" }]
+}

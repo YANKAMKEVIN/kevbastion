@@ -1,0 +1,191 @@
+import { audio } from './audio/sfx';
+import { BattleController } from './battle/controller';
+import { cloneBattle, createBattle } from './core/battle';
+import { applyBattleResult, newCampaign, squadFor, type CampaignData } from './core/progression';
+import { loadCampaign, saveCampaign, type KeyValueStore } from './core/save';
+import type { BattleState } from './core/types';
+import { getMission, type MissionDef } from './data/missions';
+import type { AppApi } from './ui/api';
+import { clear, h } from './ui/dom';
+import { campScreen } from './ui/screens/camp';
+import { playDialogue, tutorial } from './ui/screens/dialogue';
+import { modal } from './ui/screens/modal';
+import { optionsModal } from './ui/screens/options';
+import { resultsScreen } from './ui/screens/results';
+import { titleScreen } from './ui/screens/title';
+import { worldMapScreen } from './ui/screens/worldmap';
+
+export type ScreenName = 'titre' | 'carte' | 'camp' | 'combat' | 'resultats';
+
+/** Application : écrans, sauvegarde, cycle de vie des combats. */
+export class App implements AppApi {
+  data: CampaignData;
+  selectedMission = 'm1';
+  screen: ScreenName = 'titre';
+  battle: BattleController | null = null;
+  autoplay = false;
+  /** Multiplicateur de vitesse réservé aux tests automatisés. */
+  testSpeed = 0;
+  loadNotice: string | null = null;
+
+  constructor(private root: HTMLElement, private store: KeyValueStore) {
+    const r = loadCampaign(store);
+    this.data = r.data;
+    if (r.status === 'restauree') this.loadNotice = `Sauvegarde restaurée (${r.reason}).`;
+    audio.setVolumes(this.data.settings.volume, this.data.settings.music);
+    const started = performance.now();
+    window.setInterval(() => {
+      this.data.stats.playSeconds += 30;
+      void started;
+    }, 30000);
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) this.save();
+    });
+  }
+
+  save(): void {
+    if (!saveCampaign(this.store, this.data)) console.warn('Sauvegarde impossible sur cet appareil');
+  }
+
+  private reset(): void {
+    this.battle?.destroy();
+    this.battle = null;
+    clear(this.root);
+  }
+
+  go(screen: 'titre' | 'carte' | 'camp'): void {
+    this.reset();
+    this.screen = screen;
+    audio.startMusic(screen === 'titre' ? 'foret' : 'cote');
+    if (screen === 'titre') titleScreen(this.root, this);
+    else if (screen === 'carte') worldMapScreen(this.root, this);
+    else campScreen(this.root, this);
+    if (this.loadNotice) {
+      const n = h('div', { class: 'toast show' }, this.loadNotice);
+      this.root.append(n);
+      window.setTimeout(() => n.remove(), 4000);
+      this.loadNotice = null;
+    }
+  }
+
+  newGame(): void {
+    const settings = this.data.settings;
+    this.data = newCampaign();
+    this.data.settings = settings;
+    this.save();
+    this.selectedMission = 'm1';
+    this.go('carte');
+  }
+
+  openOptions(onClose?: () => void): void {
+    optionsModal(
+      this.root,
+      this.data.settings,
+      () => {
+        this.save();
+        if (this.battle) this.battle.renderer.showGrid = this.data.settings.showGrid;
+      },
+      () => {
+        this.data = newCampaign();
+        this.save();
+        this.go('titre');
+      },
+      onClose,
+    );
+  }
+
+  async startMission(m: MissionDef): Promise<void> {
+    audio.unlock();
+    const squad = squadFor(this.data, m);
+    const state = createBattle(m, squad, this.data.heroes, this.data.settings.difficulty);
+    this.data.battle = cloneBattle(state);
+    this.save();
+    await this.openBattle(state, m, true);
+  }
+
+  resumeBattle(): void {
+    const b = this.data.battle;
+    if (!b) return this.go('carte');
+    void this.openBattle(cloneBattle(b), getMission(b.missionId), false);
+  }
+
+  private async openBattle(state: BattleState, m: MissionDef, intro: boolean): Promise<void> {
+    this.reset();
+    this.screen = 'combat';
+    this.selectedMission = m.id;
+    const wrap = h('section', { class: 'screen battle-screen' });
+    this.root.append(wrap);
+    audio.startMusic(m.biome);
+    const ctrl = new BattleController(wrap, state, m, {
+      speed: () => this.testSpeed || this.data.settings.speed,
+      cycleSpeed: () => {
+        const s = this.data.settings;
+        s.speed = s.speed === 1 ? 2 : s.speed === 2 ? 3 : 1;
+        this.save();
+        return s.speed;
+      },
+      showGrid: () => this.data.settings.showGrid,
+      autoplay: () => this.autoplay,
+      onPhaseStart: (st) => {
+        this.data.battle = cloneBattle(st);
+        this.save();
+      },
+      onEnd: (st) => this.finishBattle(st, m),
+      onMenu: () => this.battleMenu(m),
+    });
+    this.battle = ctrl;
+    if (intro && !this.autoplay) {
+      await playDialogue(wrap, m.intro, `Mission ${m.index} — ${m.name}`);
+      if (!this.data.seenTutorial) {
+        await tutorial(wrap);
+        this.data.seenTutorial = true;
+        this.save();
+      }
+    }
+    if (this.battle === ctrl) ctrl.start();
+  }
+
+  private battleMenu(m: MissionDef): void {
+    modal(this.root, 'Pause', h('p', {}, `Mission ${m.index} · ${m.name}`), [
+      { label: 'Reprendre', cls: 'primary', fn: () => undefined },
+      { label: 'Options', cls: 'ghost', fn: () => this.openOptions() },
+      { label: 'Recommencer', cls: 'ghost', fn: () => void this.startMission(m) },
+      {
+        label: 'Quitter le combat',
+        cls: 'danger',
+        testid: 'quitter',
+        fn: () => {
+          this.data.battle = null;
+          this.save();
+          this.go('carte');
+        },
+      },
+    ]);
+  }
+
+  private finishBattle(state: BattleState, m: MissionDef): void {
+    const report = applyBattleResult(this.data, state, m);
+    this.save();
+    this.reset();
+    this.screen = 'resultats';
+    resultsScreen(
+      this.root,
+      m,
+      report,
+      async () => {
+        if (report.victory && !this.autoplay) await playDialogue(this.root, m.outro, 'Épilogue');
+        this.go('carte');
+      },
+      () => void this.startMission(m),
+    );
+  }
+
+  /** Mission suivante suggérée (pour les tests et le bouton Continuer). */
+  nextMission(): MissionDef {
+    return getMission(this.selectedMission);
+  }
+
+  squadPreview(m: MissionDef): string[] {
+    return squadFor(this.data, m);
+  }
+}

@@ -1,0 +1,31 @@
+import { expect, type Page } from '@playwright/test';
+
+export async function freshStart(page: Page): Promise<void> {
+  await page.goto('/');
+  await page.evaluate(() => localStorage.clear());
+  await page.reload();
+  await expect(page.getByTestId('nouvelle-partie')).toBeVisible();
+}
+
+/** Position écran du centre d'une case du plateau. */
+export async function tileScreen(page: Page, x: number, y: number): Promise<{ x: number; y: number }> {
+  return page.evaluate(
+    ([tx, ty]) => {
+      const k = (window as unknown as { __KEV__: { app: { battle: { renderer: { worldOf(p: unknown): unknown; camera: { toScreen(p: unknown): { x: number; y: number } } } } } } }).__KEV__;
+      const r = k.app.battle.renderer;
+      return r.camera.toScreen(r.worldOf({ x: tx, y: ty }));
+    },
+    [x, y] as const,
+  );
+}
+
+export async function tap(page: Page, x: number, y: number): Promise<void> {
+  const p = await tileScreen(page, x, y);
+  const touch = await page.evaluate(() => 'ontouchstart' in window);
+  if (touch) await page.touchscreen.tap(p.x, p.y);
+  else await page.mouse.click(p.x, p.y);
+}
+
+export function kev<T>(page: Page, fn: string): Promise<T> {
+  return page.evaluate((f) => new Function(`return (${f})(window.__KEV__)`)() as T, fn);
+}
