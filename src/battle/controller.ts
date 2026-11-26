@@ -57,6 +57,7 @@ export class BattleController {
   private last = 0;
   private detach: () => void;
   private ended = false;
+  private endArmed = false;
   private resizeObs: ResizeObserver;
 
   constructor(private root: HTMLElement, readonly state: BattleState, readonly mission: MissionDef, private host: BattleHost) {
@@ -119,7 +120,24 @@ export class BattleController {
     const top = 64;
     const bottom = (this.root.querySelector('.hud-bottom') as HTMLElement | null)?.offsetHeight ?? 120;
     this.renderer.camera.view = { left: 0, top, width: w, height: Math.max(120, h - top - bottom) };
-    if (refit) this.renderer.camera.fit(this.renderer.bounds());
+    if (refit) this.fitCamera();
+  }
+
+  /** Cadrage initial ; en portrait étroit on zoome sur l'escouade pour garder des cases lisibles au doigt. */
+  private fitCamera(): void {
+    const cam = this.renderer.camera;
+    cam.fit(this.renderer.bounds());
+    if (cam.view.width / cam.view.height < 0.8) {
+      cam.zoom = Math.min(cam.maxZoom, cam.zoom * 1.45);
+      const heroes = livingUnits(this.state, 'heros');
+      const all = heroes.length > 0 ? heroes : this.state.units;
+      const pts = all.map((u) => this.renderer.worldOf(u.pos));
+      const cx = pts.reduce((a, p) => a + p.x, 0) / Math.max(1, pts.length);
+      const cy = pts.reduce((a, p) => a + p.y, 0) / Math.max(1, pts.length);
+      cam.x = cam.x * 0.4 + cx * 0.6;
+      cam.y = cam.y * 0.4 + cy * 0.6;
+      cam.clamp(this.renderer.bounds());
+    }
   }
 
   private frame(t: number): void {
@@ -267,6 +285,15 @@ export class BattleController {
   private endTurn(): void {
     if (this.mode === 'busy' || this.state.phase !== 'heros') return;
     audio.play('clic');
+    const ready = livingUnits(this.state, 'heros').filter((x) => canAct(this.state, x)).length;
+    if (ready > 0 && !this.endArmed) {
+      // Protection contre les fins de tour accidentelles au doigt.
+      this.endArmed = true;
+      this.hud.toast(`${ready} héros peu${ready > 1 ? 'vent' : 't'} encore agir. Touchez à nouveau « Fin du tour » pour confirmer.`);
+      window.setTimeout(() => (this.endArmed = false), 3500);
+      return;
+    }
+    this.endArmed = false;
     this.select(null);
     void this.runAi(true);
   }

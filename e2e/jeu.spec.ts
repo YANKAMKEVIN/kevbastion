@@ -24,6 +24,9 @@ test.describe('Kevbastion', () => {
     await expect.poll(() => kev<{ x: number; y: number }>(page, '(k) => k.state().units.find((u) => u.id === "brune").pos')).toEqual({ x: 4, y: 6 });
     // Attendre puis fin du tour : la Rouille joue et la main revient aux héros.
     await page.getByTestId('attendre').click();
+    // Un héros peut encore agir : il faut confirmer la fin du tour.
+    await page.getByTestId('fin-tour').click();
+    await expect(page.locator('.toast.show')).toContainText('encore agir');
     await page.getByTestId('fin-tour').click();
     await expect.poll(() => kev<number>(page, '(k) => k.state().turn'), { timeout: 30_000 }).toBe(2);
     await expect.poll(() => kev<string>(page, '(k) => k.state().phase'), { timeout: 30_000 }).toBe('heros');
@@ -53,6 +56,7 @@ test.describe('Kevbastion', () => {
     await page.getByTestId('lancer').click();
     await page.getByTestId('passer').click();
     await page.getByTestId('tuto-ok').click();
+    await page.getByTestId('fin-tour').click();
     await page.getByTestId('fin-tour').click();
     await expect.poll(() => kev<number>(page, '(k) => k.state().turn'), { timeout: 30_000 }).toBe(2);
     await expect.poll(() => kev<string>(page, '(k) => k.state().phase'), { timeout: 30_000 }).toBe('heros');
