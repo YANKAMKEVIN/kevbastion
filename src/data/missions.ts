@@ -47,16 +47,16 @@ export const MISSIONS_A: MissionDef[] = [
     map: {
       terrain: ['hhhhffhh', 'hhfhhhhh', 'hhhhpphh', 'fhhhpphf', 'hhhhhhhh', 'hhffhhhh', 'hhhhhhfh', 'hhhhhhhh'],
       heights: ['00000111', '00000111', '00001100', '00001100', '00000000', '11000000', '11000000', '00000000'],
-      props: ['T.......', '....C...', '........', '.......T', '..R.....', '........', '.T......', '........'],
+      props: ['T.......', '....C...', '........', '.......T', '..R.....', '........', '......T.', '........'],
     },
     deploy: [P(2, 6), P(0, 5)],
     enemies: [
       { kind: 'rouillard', pos: P(6, 1), level: 1 },
-      { kind: 'rouillard', pos: P(7, 2), level: 1 },
-      { kind: 'rouillard', pos: P(5, 0), level: 1 },
+      { kind: 'rouillard', pos: P(7, 4), level: 1 },
+      { kind: 'rouillard', pos: P(3, 0), level: 1 },
     ],
     spawns: [], objective: { type: 'aneantir' }, parTurns: 5, turnLimit: 15, squadSize: 2,
-    marker: { x: 18, y: 48 },
+    marker: { x: 15, y: 50 },
   },
   {
     id: 'm2', index: 2, biome: 'foret', name: 'Les arches moussues',
@@ -81,7 +81,7 @@ export const MISSIONS_A: MissionDef[] = [
     ],
     spawns: [{ turn: 3, kind: 'rouillard', pos: P(8, 3), level: 1 }],
     objective: { type: 'aneantir' }, parTurns: 6, turnLimit: 15, squadSize: 3, unlocks: 'maelle',
-    marker: { x: 26, y: 36 },
+    marker: { x: 25, y: 30 },
   },
   {
     id: 'm3', index: 3, biome: 'cote', name: 'Le village des falaises',
@@ -111,7 +111,7 @@ export const MISSIONS_A: MissionDef[] = [
       { turn: 5, kind: 'rouillard', pos: P(8, 5), level: 2 },
     ],
     objective: { type: 'proteger', turns: 6 }, parTurns: 6, turnLimit: 6, squadSize: 4, unlocks: 'tobias',
-    marker: { x: 36, y: 74 },
+    marker: { x: 33, y: 74 },
   },
   {
     id: 'm4', index: 4, biome: 'cote', name: 'Le Phare Blanc',
@@ -142,7 +142,7 @@ export const MISSIONS_A: MissionDef[] = [
       { turn: 5, kind: 'rouillard', pos: P(5, 1), level: 2 },
     ],
     objective: { type: 'atteindre', zone: [P(3, 0), P(5, 0)] }, parTurns: 6, turnLimit: 12, squadSize: 4,
-    marker: { x: 52, y: 84 },
+    marker: { x: 64, y: 64 },
   },
 ];
 

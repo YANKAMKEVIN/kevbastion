@@ -259,3 +259,5 @@ canvas.board { position: absolute; inset: 0; display: block; touch-action: none;
 .roster-hero.done { filter: grayscale(0.9) brightness(0.6); border-color: rgba(244, 232, 207, 0.3); }
 .roster-hero.sel { box-shadow: 0 0 0 3px var(--or2), 0 0 14px rgba(242, 181, 68, 0.8); }
 .roster-hp { position: absolute; left: 0; bottom: 0; height: 4px; background: #7CD66B; }
+
+img.missing { visibility: hidden; }

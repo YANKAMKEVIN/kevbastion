@@ -28,7 +28,7 @@ export const MISSIONS_B: MissionDef[] = [
     ],
     spawns: [{ turn: 3, kind: 'essaim', pos: P(8, 0), level: 2 }, { turn: 4, kind: 'essaim', pos: P(8, 8), level: 2 }],
     objective: { type: 'aneantir' }, parTurns: 6, turnLimit: 15, squadSize: 4, unlocks: 'sacha',
-    marker: { x: 50, y: 50 },
+    marker: { x: 40, y: 42 },
   },
   {
     id: 'm6', index: 6, biome: 'marais', name: 'Le gué englouti',
@@ -59,7 +59,7 @@ export const MISSIONS_B: MissionDef[] = [
       { turn: 6, kind: 'rouillard', pos: P(7, 0), level: 3 },
     ],
     objective: { type: 'survivre', turns: 7 }, parTurns: 7, turnLimit: 7, squadSize: 4,
-    marker: { x: 58, y: 42 },
+    marker: { x: 57, y: 43 },
   },
   {
     id: 'm7', index: 7, biome: 'forge', name: 'Cheminées',
@@ -85,7 +85,7 @@ export const MISSIONS_B: MissionDef[] = [
     ],
     spawns: [{ turn: 4, kind: 'rouillard', pos: P(8, 4), level: 4 }],
     objective: { type: 'aneantir' }, parTurns: 7, turnLimit: 15, squadSize: 4,
-    marker: { x: 76, y: 46 },
+    marker: { x: 76, y: 40 },
   },
   {
     id: 'm8', index: 8, biome: 'forge', name: 'Cœur de la fonderie',
@@ -121,7 +121,7 @@ export const MISSIONS_B: MissionDef[] = [
       { turn: 6, kind: 'rouillard', pos: P(4, 0), level: 4 },
     ],
     objective: { type: 'detruire' }, parTurns: 7, turnLimit: 14, squadSize: 4,
-    marker: { x: 84, y: 34 },
+    marker: { x: 88, y: 52 },
   },
   {
     id: 'm9', index: 9, biome: 'citadelle', name: 'Les remparts de cuivre',
@@ -151,7 +151,7 @@ export const MISSIONS_B: MissionDef[] = [
       { turn: 4, kind: 'rouillard', pos: P(8, 2), level: 5 },
     ],
     objective: { type: 'aneantir' }, parTurns: 8, turnLimit: 16, squadSize: 4,
-    marker: { x: 60, y: 16 },
+    marker: { x: 48, y: 22 },
   },
   {
     id: 'm10', index: 10, biome: 'citadelle', name: 'Le Colosse de Rouille',
@@ -185,6 +185,6 @@ export const MISSIONS_B: MissionDef[] = [
       { turn: 7, kind: 'chaudron', pos: P(4, 0), level: 5 },
     ],
     objective: { type: 'boss' }, parTurns: 8, turnLimit: 18, squadSize: 4,
-    marker: { x: 42, y: 12 },
+    marker: { x: 60, y: 14 },
   },
 ];

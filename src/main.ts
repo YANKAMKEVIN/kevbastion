@@ -9,6 +9,15 @@ import { browserStore } from './platform/storage';
 import { preloadCore } from './render/assets';
 import { installTestHook } from './platform/testhook';
 
+// Une illustration absente ne doit jamais afficher l'icône d'image cassée.
+document.addEventListener(
+  'error',
+  (e) => {
+    if (e.target instanceof HTMLImageElement) e.target.classList.add('missing');
+  },
+  true,
+);
+
 async function boot(): Promise<void> {
   const root = document.getElementById('app') as HTMLElement;
   const bar = document.getElementById('load-bar');

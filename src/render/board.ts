@@ -24,7 +24,7 @@ export const emptyHighlights = (): Highlights => ({
 });
 
 const PROP_SIZE: Record<PropKind, number> = {
-  arbre: 175, pin: 180, rocher: 92, pilier: 160, caisse: 100, cristal: 115, brasero: 115, tuyau: 125, phare: 235,
+  arbre: 160, pin: 165, rocher: 92, pilier: 160, caisse: 100, cristal: 115, brasero: 115, tuyau: 125, phare: 235,
 };
 
 const k = (x: number, y: number) => y * 1000 + x;
@@ -114,7 +114,7 @@ export class BoardRenderer {
         const y = d - x;
         if (y < 0 || y >= map.height) continue;
         const t = tileAt(map, { x, y });
-        if (t?.prop) this.drawProp(ctx, t.prop, toWorld(map, { x, y }));
+        if (t?.prop) this.drawProp(ctx, t.prop, toWorld(map, { x, y }), this.hidesUnit(x, y));
       }
       for (const u of (byDepth[d] ?? []).sort((a, c) => (this.visuals.get(a.id)?.y ?? 0) - (this.visuals.get(c.id)?.y ?? 0))) {
         drawUnit(ctx, u, this.visuals.get(u.id) as UnitVisual, this.time, u.id === this.hl.selected, state.phase === u.team);
@@ -235,7 +235,13 @@ export class BoardRenderer {
     }
   }
 
-  private drawProp(ctx: CanvasRenderingContext2D, prop: PropKind, c: Pt): void {
+  /** Un décor haut devient translucide s'il masque une unité placée derrière lui. */
+  private hidesUnit(x: number, y: number): boolean {
+    const s = this.state as BattleState;
+    return s.units.some((u) => u.hp > 0 && u.pos.x + u.pos.y < x + y && Math.abs(u.pos.x - u.pos.y - (x - y)) <= 1 && x + y - (u.pos.x + u.pos.y) <= 2);
+  }
+
+  private drawProp(ctx: CanvasRenderingContext2D, prop: PropKind, c: Pt, fade = false): void {
     const img = getImage(`deco/${prop}.webp`);
     const size = PROP_SIZE[prop];
     ctx.fillStyle = 'rgba(10,12,24,0.3)';
@@ -244,7 +250,9 @@ export class BoardRenderer {
     ctx.fill();
     if (img) {
       const w = (size * img.width) / img.height;
+      if (fade && size > 120) ctx.globalAlpha = 0.5;
       ctx.drawImage(img, c.x - w / 2, c.y + 12 - size, w, size);
+      ctx.globalAlpha = 1;
       return;
     }
     ctx.fillStyle = prop === 'cristal' ? '#B04BFF' : prop === 'arbre' || prop === 'pin' ? '#5E8A45' : '#9A8F86';
