@@ -11,6 +11,11 @@ export function assetUrl(path: string): string {
   return `${import.meta.env.BASE_URL}assets/${path}`;
 }
 
+/** URL absolue pour un `url()` CSS passé par variable (sinon résolue depuis la feuille de style). */
+export function cssAssetUrl(path: string): string {
+  return `url('${new URL(assetUrl(path), document.baseURI).href}')`;
+}
+
 export function loadImage(path: string): Promise<HTMLImageElement | null> {
   const hit = cache.get(path);
   if (hit) return Promise.resolve(hit);

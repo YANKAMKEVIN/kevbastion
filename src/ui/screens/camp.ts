@@ -4,7 +4,7 @@ import { MISSIONS } from '../../data/missions';
 import { HERO_ORDER, HEROES } from '../../data/units';
 import { getSkill } from '../../core/skills';
 import { audio } from '../../audio/sfx';
-import { assetUrl, portraitPath } from '../../render/assets';
+import { assetUrl, cssAssetUrl, portraitPath } from '../../render/assets';
 import type { HeroId } from '../../core/types';
 import type { AppApi } from '../api';
 import { h } from '../dom';
@@ -97,7 +97,7 @@ export function campScreen(root: HTMLElement, app: AppApi): void {
   root.append(
     h(
       'section',
-      { class: 'screen camp-screen', style: `--bg:url('${assetUrl('ui/camp.webp')}')` },
+      { class: 'screen camp-screen', style: `--bg:${cssAssetUrl('ui/camp.webp')}` },
       h(
         'header',
         { class: 'screen-top' },

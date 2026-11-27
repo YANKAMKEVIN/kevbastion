@@ -10,6 +10,15 @@ test.describe('Kevbastion', () => {
     expect(errors).toEqual([]);
   });
 
+  test("l'illustration de l'écran titre se charge", async ({ page }) => {
+    await freshStart(page);
+    const bg = await page.locator('.title-screen').evaluate((el) => getComputedStyle(el).backgroundImage);
+    const url = /url\("([^"]+titre\.webp)"\)/.exec(bg)?.[1];
+    expect(url).toBeTruthy();
+    const res = await page.request.get(url as string);
+    expect(res.status()).toBe(200);
+  });
+
   test('premier combat joué à la main (toucher, déplacer, attaquer, finir le tour)', async ({ page }) => {
     await freshStart(page);
     await page.getByTestId('nouvelle-partie').click();

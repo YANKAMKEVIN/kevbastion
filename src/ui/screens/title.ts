@@ -1,4 +1,4 @@
-import { assetUrl } from '../../render/assets';
+import { cssAssetUrl } from '../../render/assets';
 import { totalStars } from '../../core/progression';
 import { audio } from '../../audio/sfx';
 import type { AppApi } from '../api';
@@ -34,7 +34,7 @@ export function titleScreen(root: HTMLElement, app: AppApi): void {
   root.append(
     h(
       'section',
-      { class: 'screen title-screen', style: `--bg:url('${assetUrl('ui/titre.webp')}')` },
+      { class: 'screen title-screen', style: `--bg:${cssAssetUrl('ui/titre.webp')}` },
       h('div', { class: 'title-veil' }),
       h(
         'div',
