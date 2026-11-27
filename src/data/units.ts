@@ -33,7 +33,7 @@ export interface EnemyDef {
 
 export const HEROES: Record<HeroId, HeroDef> = {
   brune: {
-    id: 'brune', name: 'Brune', title: 'la Rempart', color: '#B8402F',
+    id: 'brune', name: 'Brune', title: 'la Bastion', color: '#B8402F',
     bio: 'Chevalière de la Lanterne, elle tient la ligne quoi qu’il arrive.',
     base: { hp: 36, atk: 9, def: 6, mov: 3 }, growth: { hp: 4, atk: 1, def: 1 },
     skills: ['frappe', 'bouclier', 'provocation'],

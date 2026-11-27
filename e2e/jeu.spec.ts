@@ -1,12 +1,12 @@
 import { expect, test } from '@playwright/test';
 import { freshStart, kev, tap } from './helpers';
 
-test.describe('Kevbastion', () => {
+test.describe('Rempart', () => {
   test('écran titre sans erreur console', async ({ page }) => {
     const errors: string[] = [];
     page.on('pageerror', (e) => errors.push(String(e)));
     await freshStart(page);
-    await expect(page.locator('.logo')).toContainText('bastion');
+    await expect(page.locator('.logo')).toHaveText('Rempart');
     expect(errors).toEqual([]);
   });
 

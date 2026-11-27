@@ -39,7 +39,7 @@ export function titleScreen(root: HTMLElement, app: AppApi): void {
       h(
         'div',
         { class: 'title-content' },
-        h('h1', { class: 'logo' }, h('span', { class: 'logo-kev' }, 'Kev'), 'bastion'),
+        h('h1', { class: 'logo' }, 'Rempart'),
         h('p', { class: 'tagline' }, 'Les Phares de Verdaille'),
         btns,
         started ? h('p', { class: 'title-meta' }, `★ ${totalStars(d)} / 30  ·  ${d.stats.victories} victoires`) : null,

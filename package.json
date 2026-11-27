@@ -2,7 +2,7 @@
   "name": "kevbastion",
   "version": "1.0.0",
   "private": true,
-  "description": "Kevbastion — jeu de tactique au tour par tour original (web, desktop et mobile)",
+  "description": "Rempart — jeu de tactique au tour par tour original (web, desktop et mobile)",
   "type": "module",
   "scripts": {
     "dev": "vite",

@@ -164,7 +164,7 @@ export const MISSIONS_B: MissionDef[] = [
     outro: [
       { who: 'narrateur', text: 'Le Colosse s’effondre. Sa braise s’éteint, et le dernier phare de Verdaille s’embrase.' },
       { who: 'tobias', text: 'Regardez la mer… Toutes les lumières sont revenues.' },
-      { who: 'narrateur', text: 'La Compagnie de la Lanterne a sauvé l’archipel. Merci d’avoir joué à Kevbastion.' },
+      { who: 'narrateur', text: 'La Compagnie de la Lanterne a sauvé l’archipel. Merci d’avoir joué à Rempart.' },
     ],
     map: {
       terrain: ['ppppppppp', 'ppppppppp', 'pcpppppcp', 'ppppppppp', 'ppppppppp', 'ppppppppp', 'pcpppppcp', 'ppppppppp', 'ppppppppp'],

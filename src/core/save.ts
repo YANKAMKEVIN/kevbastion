@@ -10,6 +10,7 @@ export const SAVE_KEY = 'kevbastion.save';
 export const BACKUP_KEY = 'kevbastion.save.bak';
 
 export interface SaveEnvelope {
+  /** Identifiant interne historique (le jeu s’appelait Kevbastion) : conservé pour garder les sauvegardes existantes. */
   game: 'kevbastion';
   version: number;
   savedAt: string;
@@ -133,7 +134,7 @@ export function sanitize(raw: unknown): CampaignData {
 /** Décode une sauvegarde ; lève une erreur si elle est corrompue. */
 export function deserialize(text: string): { data: CampaignData; migratedFrom?: number } {
   const env = JSON.parse(text) as Partial<SaveEnvelope>;
-  if (env.game !== 'kevbastion') throw new Error('Pas une sauvegarde Kevbastion');
+  if (env.game !== 'kevbastion') throw new Error('Pas une sauvegarde Rempart');
   if (typeof env.version !== 'number' || env.version < 1) throw new Error('Version invalide');
   if (env.version > SAVE_VERSION) throw new Error('Sauvegarde d’une version plus récente');
   if (env.checksum !== checksumOf(env.data)) throw new Error('Somme de contrôle invalide');

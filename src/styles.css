@@ -44,8 +44,7 @@ button:disabled { cursor: default; }
 .title-screen { background: var(--bg) center / cover no-repeat, radial-gradient(circle at 50% 30%, var(--prune), var(--nuit)); display: grid; place-items: center; }
 .title-veil { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(20, 26, 46, 0.1) 0%, rgba(20, 26, 46, 0.0) 35%, rgba(20, 26, 46, 0.75) 75%, rgba(12, 14, 28, 0.95)); }
 .title-content { position: relative; display: flex; flex-direction: column; align-items: center; gap: 14px; margin-top: 30vh; padding: 0 16px; text-align: center; animation: rise 0.8s ease-out both; }
-.logo { margin: 0; font-family: var(--title); font-weight: 900; font-size: clamp(46px, 11vw, 104px); letter-spacing: 0.06em; line-height: 1; background: linear-gradient(180deg, #FFF3CF 10%, #F2B544 55%, #B36A1E); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 4px 0 #3A1F12) drop-shadow(0 10px 24px rgba(0, 0, 0, 0.6)); text-transform: uppercase; }
-.logo-kev { color: transparent; }
+.logo { margin: 0; font-family: var(--title); font-weight: 900; font-size: clamp(48px, 14vw, 116px); letter-spacing: 0.06em; line-height: 1; background: linear-gradient(180deg, #FFF3CF 10%, #F2B544 55%, #B36A1E); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 4px 0 #3A1F12) drop-shadow(0 10px 24px rgba(0, 0, 0, 0.6)); text-transform: uppercase; }
 .tagline { margin: 0 0 14px; font-family: var(--title); font-weight: 700; font-size: clamp(16px, 3.4vw, 24px); letter-spacing: 0.25em; text-transform: uppercase; color: var(--ivoire); text-shadow: 0 2px 8px #000; }
 .title-btns { display: flex; flex-direction: column; gap: 12px; align-items: stretch; }
 .title-meta { color: var(--or2); font-weight: 800; text-shadow: 0 2px 6px #000; }

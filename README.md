@@ -1,4 +1,4 @@
-# Kevbastion — Les Phares de Verdaille
+# Rempart — Les Phares de Verdaille
 
 Jeu **original** de tactique au tour par tour sur grille isométrique, jouable dans le navigateur sur ordinateur **et** sur mobile (tactile).
 
@@ -9,7 +9,7 @@ Jeu **original** de tactique au tour par tour sur grille isométrique, jouable d
 ## Le jeu
 
 - **5 héros** aux rôles distincts, 3 compétences chacun (15 compétences au total) :
-  Brune la Rempart (tank, repousse, provoque), Isko l’Éclaireur (tir à distance, zone), Maëlle l’Arcaniste des marées (magie, repousse, étourdit), Tobias l’Herboriste (soins, inspiration), Sacha la Lame-vent (mobilité, exécution).
+  Brune la Bastion (tank, repousse, provoque), Isko l’Éclaireur (tir à distance, zone), Maëlle l’Arcaniste des marées (magie, repousse, étourdit), Tobias l’Herboriste (soins, inspiration), Sacha la Lame-vent (mobilité, exécution).
 - **La Rouille** : 6 types d’ennemis + objets (Rouillard, Arbalétrier, Chaudron, Sentinelle, Essaim volant, Colosse de Rouille en boss) avec une IA qui évalue chaque déplacement × compétence × cible.
 - **10 missions** sur 5 îles avec des objectifs variés : anéantir, protéger le phare, atteindre le sommet, survivre, briser des noyaux, abattre le boss. Renforts, dialogues illustrés, 3 étoiles par mission.
 - **Tactique lisible** : dégâts déterministes avec aperçu exact avant de confirmer, bonus de hauteur, encerclement, couvert de forêt, poussées contre les obstacles (choc + étourdissement), zone de menace de chaque ennemi.

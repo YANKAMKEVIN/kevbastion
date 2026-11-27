@@ -4,7 +4,7 @@ T="Fond avec une VRAIE TRANSPARENCE (canal alpha), aucun décor, aucun sol, aucu
 S="Format carré. L'élément SEUL, entièrement visible de la tête aux pieds avec une petite marge, centré. $T"
 P="Format carré, portrait en buste, cadrage épaules et tête, regard vers le spectateur légèrement de trois quarts. Fond uni dégradé sombre bleu nuit (#141A2E) vers prune, avec une légère lueur de couleur derrière le personnage. Aucun texte."
 cat > _ADN.txt <<EOF
-PROJET : « Kevbastion », jeu ORIGINAL de tactique au tour par tour sur grille isométrique. Dans l'archipel de Verdaille, des îles de ruines moussues et de forêts dorées, la Rouille, une corruption mécanique, anime des golems de cuivre oxydé vert-de-gris dont le cœur est une braise violette. La Compagnie de la Lanterne, une petite escouade de héros, part rallumer les cinq phares de l'archipel. Œuvre ORIGINALE : ne reprends aucun personnage, logo, style signature ni élément d'un jeu, film ou dessin animé existant.
+PROJET : « Rempart », jeu ORIGINAL de tactique au tour par tour sur grille isométrique. Dans l'archipel de Verdaille, des îles de ruines moussues et de forêts dorées, la Rouille, une corruption mécanique, anime des golems de cuivre oxydé vert-de-gris dont le cœur est une braise violette. La Compagnie de la Lanterne, une petite escouade de héros, part rallumer les cinq phares de l'archipel. Œuvre ORIGINALE : ne reprends aucun personnage, logo, style signature ni élément d'un jeu, film ou dessin animé existant.
 
 STYLE VERROUILLÉ (identique pour toutes les images du jeu) : illustration numérique peinte de jeu tactique premium, formes très lisibles et silhouettes fortes, contours nets légèrement sombres, aplats peints avec dégradés doux et fine texture de gouache, proportions héroïques stylisées (ni chibi ni réaliste, environ 6 têtes de haut), lumière chaude de fin d'après-midi. Palette : bleu nuit (#141A2E), prune (#3A2547), or lanterne (#F2B544), ivoire (#F4E8CF), rouge garance (#B8402F), sarcelle (#2E8C88). Les héros sont chauds (cuir, laiton, tissus garance et ivoire, éclats or). La Rouille est froide et corrodée : cuivre vert-de-gris (#5FA38A), bronze sombre, rivets, fissures luisantes violet braise (#B04BFF). Aucun texte, aucune lettre, aucun logo, aucune signature, aucun filigrane.
 EOF
@@ -31,7 +31,7 @@ cat > "portrait_$1.txt" <<EOF
 PORTRAIT DE PERSONNAGE : $2 $P
 EOF
 }
-hero brune "Brune, la Rempart : chevalière robuste d'une trentaine d'années, peau mate, cheveux auburn tressés courts, armure de plates de laiton et cuir sur tabard garance, grand bouclier rond de laiton orné d'une lanterne gravée, épée courte."
+hero brune "Brune, la Bastion : chevalière robuste d'une trentaine d'années, peau mate, cheveux auburn tressés courts, armure de plates de laiton et cuir sur tabard garance, grand bouclier rond de laiton orné d'une lanterne gravée, épée courte."
 hero isko "Isko, l'Éclaireur : jeune archer élancé, cape à capuche sarcelle, gilet de cuir, carquois de flèches à empennage or, grand arc de bois clair, foulard ivoire, regard vif."
 hero maelle "Maëlle, l'Arcaniste des marées : jeune mage à la peau sombre, longs cheveux bouclés noirs ornés de perles, robe ivoire et sarcelle, rubans d'eau lumineuse sarcelle qui tourbillonnent autour de ses mains, bâton de bois flotté à coquillage."
 hero tobias "Tobias, l'Herboriste : homme âgé jovial à barbe grise, tablier de cuir couvert de fioles, sacoches d'herbes, grande lanterne or au bout d'un bâton noueux, chapeau de paille usé, manteau vert mousse."

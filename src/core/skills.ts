@@ -31,7 +31,7 @@ export interface SkillDef {
 const S = (d: SkillDef): SkillDef => d;
 
 export const SKILLS: Record<string, SkillDef> = {
-  // Brune — la Rempart
+  // Brune — la Bastion
   frappe: S({ id: 'frappe', name: 'Frappe', desc: 'Coup d’épée au corps à corps.', kind: 'physique', range: [1, 1], shape: 'single', size: 0, power: 1, cooldown: 0, targets: 'ennemi', los: false, icon: 'epee' }),
   bouclier: S({ id: 'bouclier', name: 'Coup de bouclier', desc: 'Repousse la cible d’une case. Si elle heurte un obstacle, elle est étourdie.', kind: 'physique', range: [1, 1], shape: 'single', size: 0, power: 0.8, cooldown: 2, targets: 'ennemi', los: false, push: 1, icon: 'bouclier' }),
   provocation: S({ id: 'provocation', name: 'Provocation', desc: 'Les ennemis à 3 cases ou moins doivent l’attaquer. Brune se met en garde (-40 % dégâts).', kind: 'soutien', range: [0, 0], shape: 'anneau', size: 3, power: 0, cooldown: 3, targets: 'soi', los: false, status: { kind: 'provoque', turns: 1 }, selfStatus: { kind: 'garde', turns: 2 }, icon: 'cri' }),
