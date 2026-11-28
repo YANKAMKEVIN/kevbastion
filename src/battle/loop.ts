@@ -11,6 +11,8 @@ export interface LoopEnv {
   isHidden(): boolean;
   /** Abonnement aux changements de visibilité ; renvoie la fonction de désabonnement. */
   onVisibility(cb: () => void): () => void;
+  /** Horloge pour mesurer le coût du dessin (performance.now par défaut). */
+  now?(): number;
 }
 
 export function browserLoopEnv(): LoopEnv {
@@ -31,6 +33,17 @@ export const AMBIENT_INTERVAL = 1000 / 30;
 export const MAX_DT = 50;
 /** Tolérance sur la cadence d'ambiance (gigue des écrans, arrondis) : 2 images à 60 Hz = 1 dessin. */
 const FRAME_SLACK = 2;
+/** Nombre de dessins gardés pour les mesures (tampon circulaire, aucune allocation par image). */
+const COST_SAMPLES = 240;
+
+/** Mesures du rendu : coût du dessin en millisecondes sur les derniers dessins. */
+export interface LoopPerf {
+  draws: number;
+  samples: number;
+  meanMs: number;
+  p95Ms: number;
+  maxMs: number;
+}
 
 export class FrameLoop {
   /** Nombre d'images effectivement dessinées (mesure de perf et tests). */
@@ -41,13 +54,18 @@ export class FrameLoop {
   private dirty = true;
   private running = false;
   private unsubscribe: (() => void) | null = null;
+  private costs = new Float64Array(COST_SAMPLES);
+  private costCount = 0;
+  private now: () => number;
 
   constructor(
     private draw: (dt: number) => void,
     private animating: () => boolean,
     private env: LoopEnv = browserLoopEnv(),
     private ambientInterval = AMBIENT_INTERVAL,
-  ) {}
+  ) {
+    this.now = env.now ? () => (env.now as () => number)() : () => performance.now();
+  }
 
   start(): void {
     if (this.running) return;
@@ -69,6 +87,25 @@ export class FrameLoop {
     this.dirty = true;
   }
 
+  /** Coût du dessin sur les derniers dessins (moyenne, 95e centile, pire cas). */
+  perf(): LoopPerf {
+    const n = Math.min(this.costCount, COST_SAMPLES);
+    const xs = Array.from(this.costs.subarray(0, n)).sort((a, b) => a - b);
+    const sum = xs.reduce((a, b) => a + b, 0);
+    return {
+      draws: this.draws,
+      samples: n,
+      meanMs: n ? sum / n : 0,
+      p95Ms: n ? (xs[Math.min(n - 1, Math.floor(n * 0.95))] as number) : 0,
+      maxMs: n ? (xs[n - 1] as number) : 0,
+    };
+  }
+
+  /** Remet les mesures à zéro (début d'une fenêtre de mesure). */
+  resetPerf(): void {
+    this.costCount = 0;
+  }
+
   get active(): boolean {
     return this.raf !== 0;
   }
@@ -84,7 +121,9 @@ export class FrameLoop {
     this.last = t;
     this.sinceDraw += dt;
     if (this.dirty || this.animating() || this.sinceDraw >= this.ambientInterval - FRAME_SLACK) {
+      const t0 = this.now();
       this.draw(Math.min(MAX_DT, this.sinceDraw));
+      this.costs[this.costCount++ % COST_SAMPLES] = this.now() - t0;
       this.draws++;
       this.dirty = false;
       this.sinceDraw = 0;

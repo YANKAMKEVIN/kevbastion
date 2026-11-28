@@ -48,6 +48,37 @@ function fakeEnv() {
 }
 
 describe('boucle d’affichage', () => {
+  it('mesure le coût du dessin (moyenne, 95e centile, pire cas) sans allouer par image', () => {
+    const f = fakeEnv();
+    let clock = 0;
+    let i = 0;
+    // Chaque dessin « coûte » 1 ms, sauf un sur dix qui coûte 9 ms.
+    const loop = new FrameLoop(() => (clock += ++i % 10 === 0 ? 9 : 1), () => true, { ...f.env, now: () => clock });
+    expect(loop.perf()).toEqual({ draws: 0, samples: 0, meanMs: 0, p95Ms: 0, maxMs: 0 });
+    loop.start();
+    f.tick(100);
+    const p = loop.perf();
+    expect(p.draws).toBe(100);
+    expect(p.samples).toBe(100);
+    expect(p.meanMs).toBeCloseTo(1.8, 5);
+    expect(p.p95Ms).toBe(9);
+    expect(p.maxMs).toBe(9);
+    loop.resetPerf();
+    expect(loop.perf().samples).toBe(0);
+    expect(loop.perf().draws).toBe(100);
+  });
+  it('les mesures portent sur les 240 derniers dessins (tampon circulaire)', () => {
+    const f = fakeEnv();
+    let clock = 0;
+    let i = 0;
+    const loop = new FrameLoop(() => (clock += ++i <= 100 ? 50 : 2), () => true, { ...f.env, now: () => clock });
+    loop.start();
+    f.tick(400);
+    const p = loop.perf();
+    expect(p.samples).toBe(240);
+    expect(p.maxMs).toBe(2);
+    expect(p.meanMs).toBeCloseTo(2, 5);
+  });
   it('au repos, redessine à cadence réduite (≈ 30 i/s au lieu de 60)', () => {
     const f = fakeEnv();
     const loop = new FrameLoop(() => {}, () => false, f.env);

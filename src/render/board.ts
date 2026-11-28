@@ -2,6 +2,7 @@ import { tileAt } from '../core/grid';
 import type { BattleState, Pos, PropKind, Unit } from '../core/types';
 import type { Biome } from '../data/missions';
 import { getImage, unitImagePath } from './assets';
+import { Backdrop } from './backdrop';
 import { Camera } from './camera';
 import { Fx } from './fx';
 import { BASE_DEPTH, H_STEP, TILE_H, TILE_W, tileTop, toWorld, worldBounds, type Pt } from './iso';
@@ -38,6 +39,7 @@ export class BoardRenderer {
   state: BattleState | null = null;
   biome: Biome = 'foret';
   showGrid = true;
+  readonly backdrop = new Backdrop();
   private time = 0;
 
   setBattle(state: BattleState, biome: Biome): void {
@@ -126,24 +128,8 @@ export class BoardRenderer {
   }
 
   private drawBackground(ctx: CanvasRenderingContext2D, w: number, h: number): void {
-    const img = getImage(`fonds/${this.biome}.webp`);
-    if (img) {
-      const s = Math.max(w / img.width, h / img.height) * 1.08;
-      const par = this.state ? { x: -this.camera.x * 0.03, y: -this.camera.y * 0.03 } : { x: 0, y: 0 };
-      ctx.drawImage(img, (w - img.width * s) / 2 + par.x, (h - img.height * s) / 2 + par.y, img.width * s, img.height * s);
-    } else {
-      const g = ctx.createLinearGradient(0, 0, 0, h);
-      g.addColorStop(0, '#3A2547');
-      g.addColorStop(0.6, '#1E2440');
-      g.addColorStop(1, '#141A2E');
-      ctx.fillStyle = g;
-      ctx.fillRect(0, 0, w, h);
-    }
-    const v = ctx.createRadialGradient(w / 2, h * 0.55, Math.min(w, h) * 0.2, w / 2, h / 2, Math.max(w, h) * 0.75);
-    v.addColorStop(0, 'rgba(20,26,46,0.15)');
-    v.addColorStop(1, 'rgba(12,14,28,0.78)');
-    ctx.fillStyle = v;
-    ctx.fillRect(0, 0, w, h);
+    const par = this.state ? { x: -this.camera.x * 0.03, y: -this.camera.y * 0.03 } : { x: 0, y: 0 };
+    this.backdrop.draw(ctx, w, h, getImage(`fonds/${this.biome}.webp`), this.biome, par);
   }
 
   private drawTile(ctx: CanvasRenderingContext2D, p: Pos): void {
