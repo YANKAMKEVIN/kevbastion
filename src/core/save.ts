@@ -2,7 +2,8 @@ import { HERO_ORDER } from '../data/units';
 import { MISSIONS } from '../data/missions';
 import { MAX_LEVEL, MAX_UPGRADE, newCampaign, type CampaignData } from './progression';
 import { hashString } from './rng';
-import type { BattleState, HeroId } from './types';
+import { sanitizeBattle } from './save-battle';
+import type { HeroId } from './types';
 
 /** Version courante du format de sauvegarde. */
 export const SAVE_VERSION = 2;
@@ -56,20 +57,6 @@ export function serialize(data: CampaignData, now = new Date()): string {
 
 const clampInt = (v: unknown, min: number, max: number, dflt: number): number =>
   typeof v === 'number' && Number.isFinite(v) ? Math.min(max, Math.max(min, Math.round(v))) : dflt;
-
-function isBattle(v: unknown): v is BattleState {
-  if (!v || typeof v !== 'object') return false;
-  const b = v as Partial<BattleState>;
-  return (
-    typeof b.missionId === 'string' &&
-    MISSIONS.some((m) => m.id === b.missionId) &&
-    Array.isArray(b.units) &&
-    !!b.map &&
-    Array.isArray(b.map.tiles) &&
-    typeof b.turn === 'number' &&
-    (b.phase === 'heros' || b.phase === 'rouille')
-  );
-}
 
 /** Reconstruit une campagne saine champ par champ (les valeurs invalides reprennent leur défaut). */
 export function sanitize(raw: unknown): CampaignData {
@@ -126,7 +113,7 @@ export function sanitize(raw: unknown): CampaignData {
     kills: clampInt(stats.kills, 0, 1e7, 0),
     playSeconds: clampInt(stats.playSeconds, 0, 1e9, 0),
   };
-  base.battle = isBattle(r.battle) ? r.battle : null;
+  base.battle = sanitizeBattle(r.battle);
   base.seenTutorial = r.seenTutorial === true;
   return base;
 }
