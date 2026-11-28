@@ -2,6 +2,8 @@ import { expect, type Page } from '@playwright/test';
 
 export async function freshStart(page: Page): Promise<void> {
   await page.goto('/');
+  // Garde-fou machines partagées : on vérifie que la page servie est bien Rempart.
+  await expect(page).toHaveTitle(/Rempart/);
   await page.evaluate(() => localStorage.clear());
   await page.reload();
   await expect(page.getByTestId('nouvelle-partie')).toBeVisible();
