@@ -118,6 +118,8 @@ canvas.board { position: absolute; inset: 0; display: block; touch-action: none;
 .hud-turn { font-family: var(--title); font-weight: 900; font-size: 18px; color: var(--or2); text-shadow: 0 2px 4px #000; }
 .hud-objective { font-size: 13px; font-weight: 700; text-shadow: 0 1px 3px #000; opacity: 0.95; }
 .hud-top-btns { display: flex; gap: 8px; }
+.hud-replay { align-self: flex-start; font-family: var(--title); font-weight: 700; font-size: 13px; letter-spacing: 0.06em; color: var(--nuit); padding: 3px 12px; border-radius: 999px; background: linear-gradient(90deg, var(--or2) var(--progress, 0%), var(--or) var(--progress, 0%)); box-shadow: 0 0 12px rgba(242, 181, 68, 0.55); margin-bottom: 4px; }
+.hud.replay .hud-bottom { display: none; }
 .hud-bottom { position: absolute; left: 0; right: 0; bottom: 0; display: flex; align-items: stretch; gap: 10px; padding: 10px 12px calc(10px + var(--safe-b)); background: linear-gradient(0deg, rgba(12, 14, 28, 0.95), rgba(12, 14, 28, 0.75) 70%, rgba(12, 14, 28, 0)); }
 .hud-unit { display: flex; gap: 10px; align-items: center; min-width: 0; flex: 0 1 330px; background: var(--panel); border: var(--border); border-radius: 14px; padding: 8px; box-shadow: var(--shadow); }
 .hud-unit.empty { justify-content: center; }
@@ -217,8 +219,8 @@ canvas.board { position: absolute; inset: 0; display: block; touch-action: none;
 .res-hero img { width: 40px; height: 40px; border-radius: 8px; object-fit: cover; }
 .rh-xp { color: #9FE8FF; }
 .rh-up { color: var(--or2); animation: pop 0.5s 0.8s both; }
-.res-btns { display: flex; gap: 10px; }
-.res-btns .btn { flex: 1; }
+.res-btns { display: flex; flex-wrap: wrap; gap: 10px; }
+.res-btns .btn { flex: 1 1 130px; }
 
 /* Mobile */
 @media (max-width: 760px) {

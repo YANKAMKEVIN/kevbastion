@@ -209,6 +209,18 @@ export class Hud {
     this.toastEl.dataset.t = String(window.setTimeout(() => (this.toastEl.className = 'toast hidden'), ms));
   }
 
+  /** Bandeau « Rejeu » : on revoit un combat terminé, action par action. */
+  setReplay(done: number, total: number): void {
+    let badge = this.top.querySelector<HTMLElement>('.hud-replay');
+    if (!badge) {
+      badge = h('div', { class: 'hud-replay', 'data-testid': 'badge-rejeu' });
+      this.top.querySelector('.hud-top-info')?.prepend(badge);
+      this.root.classList.add('replay');
+    }
+    badge.textContent = `Rejeu · ${done} / ${total}`;
+    badge.style.setProperty('--progress', `${total ? Math.round((done / total) * 100) : 0}%`);
+  }
+
   setBusy(busy: boolean): void {
     this.root.classList.toggle('busy', busy);
   }

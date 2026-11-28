@@ -3,7 +3,9 @@ import { BattleController } from './battle/controller';
 import { cloneBattle, createBattle } from './core/battle';
 import { applyBattleResult, newCampaign, squadFor, type CampaignData } from './core/progression';
 import { loadCampaign, saveCampaign, type KeyValueStore } from './core/save';
-import type { BattleState } from './core/types';
+import type { BattleReport } from './core/progression';
+import { fingerprint } from './core/replay';
+import type { Action, BattleState } from './core/types';
 import { getMission, type MissionDef } from './data/missions';
 import type { AppApi } from './ui/api';
 import { clear, h } from './ui/dom';
@@ -15,7 +17,17 @@ import { resultsScreen } from './ui/screens/results';
 import { titleScreen } from './ui/screens/title';
 import { worldMapScreen } from './ui/screens/worldmap';
 
-export type ScreenName = 'titre' | 'carte' | 'camp' | 'combat' | 'resultats';
+export type ScreenName = 'titre' | 'carte' | 'camp' | 'combat' | 'resultats' | 'rejeu';
+
+/** Dernier combat terminé, gardé en mémoire pour « Revoir le combat » (non sauvegardé). */
+export interface LastBattle {
+  mission: MissionDef;
+  report: BattleReport;
+  opening: BattleState;
+  actions: Action[];
+  /** Empreinte de l'état final, pour vérifier que le rejeu aboutit au même dénouement. */
+  final: number;
+}
 
 /** Application : écrans, sauvegarde, cycle de vie des combats. */
 export class App implements AppApi {
@@ -27,6 +39,9 @@ export class App implements AppApi {
   /** Multiplicateur de vitesse réservé aux tests automatisés. */
   testSpeed = 0;
   loadNotice: string | null = null;
+  lastBattle: LastBattle | null = null;
+  /** Le dernier rejeu a-t-il reproduit exactement le combat ? (null : pas encore de rejeu terminé) */
+  replayMatched: boolean | null = null;
 
   constructor(private root: HTMLElement, private store: KeyValueStore) {
     const r = loadCampaign(store);
@@ -109,6 +124,13 @@ export class App implements AppApi {
     void this.openBattle(cloneBattle(b), getMission(b.missionId), false);
   }
 
+  private cycleSpeed(): number {
+    const s = this.data.settings;
+    s.speed = s.speed === 1 ? 2 : s.speed === 2 ? 3 : 1;
+    this.save();
+    return s.speed;
+  }
+
   private async openBattle(state: BattleState, m: MissionDef, intro: boolean): Promise<void> {
     this.reset();
     this.screen = 'combat';
@@ -118,12 +140,7 @@ export class App implements AppApi {
     audio.startMusic(m.biome);
     const ctrl = new BattleController(wrap, state, m, {
       speed: () => this.testSpeed || this.data.settings.speed,
-      cycleSpeed: () => {
-        const s = this.data.settings;
-        s.speed = s.speed === 1 ? 2 : s.speed === 2 ? 3 : 1;
-        this.save();
-        return s.speed;
-      },
+      cycleSpeed: () => this.cycleSpeed(),
       showGrid: () => this.data.settings.showGrid,
       autoplay: () => this.autoplay,
       onPhaseStart: (st) => {
@@ -165,9 +182,16 @@ export class App implements AppApi {
 
   private finishBattle(state: BattleState, m: MissionDef): void {
     const report = applyBattleResult(this.data, state, m);
+    const ctrl = this.battle;
+    this.lastBattle = ctrl ? { mission: m, report, opening: cloneBattle(ctrl.opening), actions: [...ctrl.journal], final: fingerprint(state) } : null;
     this.save();
+    this.showResults(m, report);
+  }
+
+  private showResults(m: MissionDef, report: BattleReport): void {
     this.reset();
     this.screen = 'resultats';
+    const last = this.lastBattle;
     resultsScreen(
       this.root,
       m,
@@ -177,7 +201,39 @@ export class App implements AppApi {
         this.go('carte');
       },
       () => void this.startMission(m),
+      last && last.mission === m && last.actions.length > 0 ? () => this.watchReplay(last) : undefined,
     );
+  }
+
+  /** Revoir le combat qui vient de se terminer, à l'identique, puis revenir au bilan. */
+  watchReplay(last: LastBattle): void {
+    this.reset();
+    this.screen = 'rejeu';
+    this.replayMatched = null;
+    const wrap = h('section', { class: 'screen battle-screen' });
+    this.root.append(wrap);
+    audio.startMusic(last.mission.biome);
+    const back = (): void => this.showResults(last.mission, last.report);
+    const ctrl = new BattleController(wrap, cloneBattle(last.opening), last.mission, {
+      speed: () => this.testSpeed || this.data.settings.speed,
+      cycleSpeed: () => this.cycleSpeed(),
+      showGrid: () => this.data.settings.showGrid,
+      autoplay: () => false,
+      onPhaseStart: () => undefined,
+      onEnd: (st) => {
+        this.replayMatched = fingerprint(st) === last.final;
+        if (!this.replayMatched) console.warn('Rejeu : le dénouement diffère du combat original');
+        back();
+      },
+      onMenu: () =>
+        modal(this.root, 'Rejeu', h('p', {}, `Mission ${last.mission.index} · ${last.mission.name}`), [
+          { label: 'Continuer le rejeu', cls: 'primary', fn: () => undefined },
+          { label: 'Quitter le rejeu', cls: 'ghost', testid: 'quitter-rejeu', fn: back },
+        ]),
+      replay: last.actions,
+    });
+    this.battle = ctrl;
+    ctrl.start();
   }
 
   /** Mission suivante suggérée (pour les tests et le bouton Continuer). */

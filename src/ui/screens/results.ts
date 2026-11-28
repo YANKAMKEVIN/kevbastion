@@ -5,7 +5,7 @@ import { audio } from '../../audio/sfx';
 import { assetUrl, portraitPath } from '../../render/assets';
 import { h, stars } from '../dom';
 
-export function resultsScreen(root: HTMLElement, mission: MissionDef, r: BattleReport, onContinue: () => void, onRetry: () => void): void {
+export function resultsScreen(root: HTMLElement, mission: MissionDef, r: BattleReport, onContinue: () => void, onRetry: () => void, onReview?: () => void): void {
   const xpRows = r.xp.map((x) =>
     h(
       'div',
@@ -34,6 +34,7 @@ export function resultsScreen(root: HTMLElement, mission: MissionDef, r: BattleR
           'div',
           { class: 'res-btns' },
           h('button', { class: 'btn ghost', 'data-testid': 'rejouer', onclick: onRetry }, r.victory ? 'Rejouer' : 'Réessayer'),
+          onReview ? h('button', { class: 'btn ghost', 'data-testid': 'revoir', onclick: onReview }, 'Revoir le combat') : null,
           h('button', { class: 'btn primary', 'data-testid': 'continuer-resultats', onclick: onContinue }, 'Continuer'),
         ),
       ),

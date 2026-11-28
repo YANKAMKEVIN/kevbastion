@@ -57,9 +57,17 @@ export function autoRecord(state: BattleState, log: BattleLog, maxActions = 4000
 
 /** Rejoue un journal depuis le début ; lève une erreur si une action n'est plus valide (désynchronisation). */
 export function replayLog(log: BattleLog, upTo = log.actions.length): BattleState {
-  const state = createBattle(getMission(log.missionId), log.squad, log.progress, log.difficulty);
+  return replayFrom(createBattle(getMission(log.missionId), log.squad, log.progress, log.difficulty), log.actions, upTo);
+}
+
+/**
+ * Rejoue des actions à partir d'un instantané (début de combat ou reprise d'une sauvegarde).
+ * L'instantané n'est pas modifié ; lève une erreur en cas de désynchronisation.
+ */
+export function replayFrom(start: BattleState, actions: readonly Action[], upTo = actions.length): BattleState {
+  const state = structuredClone(start);
   for (let i = 0; i < upTo; i++) {
-    const a = log.actions[i] as Action;
+    const a = actions[i] as Action;
     const r = applyAction(state, a);
     if (!r.ok) throw new Error(`Rejeu désynchronisé à l'action ${i} (${a.type}) : ${r.error}`);
   }
