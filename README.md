@@ -15,6 +15,7 @@ Jeu **original** de tactique au tour par tour sur grille isométrique, jouable d
 - **Tactique lisible** : dégâts déterministes avec aperçu exact avant de confirmer, bonus de hauteur, encerclement, couvert de forêt, poussées contre les obstacles (choc + étourdissement), zone de menace de chaque ennemi.
 - **Progression** : expérience et niveaux, améliorations au campement (vigueur, force, armure) payées en éclats, composition de l’escouade.
 - 3 difficultés, vitesses d’animation, annulation du déplacement, reprise d’un combat en cours.
+- **Revoir le combat** : depuis l’écran de bilan, le combat qui vient de se terminer est rejoué à l’identique, action par action, avec ses animations (sans rien changer à la campagne).
 
 ## Technique
 
@@ -22,18 +23,18 @@ Jeu **original** de tactique au tour par tour sur grille isométrique, jouable d
 | --- | --- |
 | Langage | TypeScript strict (`strict`, `noUncheckedIndexedAccess`), aucun `any` |
 | Architecture | `core/` moteur pur sans DOM (grille, compétences, combat, phases, IA, progression, sauvegarde) · `data/` héros, ennemis, missions · `render/` rendu canvas isométrique · `battle/` contrôleur et animations · `ui/` écrans DOM · `platform/` stockage, gestes, crochet de test |
-| Rendu | Canvas 2D isométrique, textures de cases pré-rendues, tri par profondeur, particules plafonnées, DPR limité à 2 |
+| Rendu | Canvas 2D isométrique, textures de cases pré-rendues, fond (illustration + vignettage) mis en cache hors écran, tri par profondeur, particules plafonnées, DPR limité à 2 avec budget de pixels, plein régime seulement pendant les animations (30 i/s au repos), boucle arrêtée quand l’onglet est caché |
 | Sons | Synthèse WebAudio (aucun fichier audio à télécharger), musique générative par biome |
 | Sauvegarde | Enveloppe versionnée `{game, version, savedAt, checksum, data}`, migrations successives (v1 → v2), assainissement champ par champ, copie de secours automatique, repli mémoire si `localStorage` est indisponible, sauvegarde du combat en cours à chaque tour |
 | Mobile | Gestes unifiés (toucher, glisser, pincer), interface adaptée portrait/paysage, zones sûres, images WebP légères, rendu suspendu quand l’onglet est caché |
-| Tests | Vitest : 174 tests unitaires (moteur, IA, objectifs, sauvegarde, données des missions, aperçu) dont un **bot qui termine toute la campagne** en facile et normal · Playwright : parcours joués à la main sur bureau et mobile + **parcours complet des 10 missions par le bot à travers les vrais écrans** |
-| CI | GitHub Actions bloquante : types → lint → tests → build → e2e → publication Pages |
+| Tests | Vitest : 259 tests unitaires avec **seuils de couverture bloquants** (moteur ≥ 97 % des lignes) (moteur, règles, IA, objectifs, sauvegarde du combat en cours, données des missions, aperçu, boucle d’affichage) dont un **bot qui termine toute la campagne** en facile et normal et un **rejeu déterministe** des 10 missions (journal d’actions → même état final, y compris après sauvegarde/reprise à mi-combat) · Playwright : parcours joués au doigt (mobile) et à la souris (bureau), **rejeu « Revoir le combat »** vérifié contre le combat original, **mesure automatisée du rendu** (coût du dessin et images par seconde en combat animé, processeur ralenti ×4 sur mobile, `perf.json` en artefact de CI) + **parcours complet des 10 missions par le bot à travers les vrais écrans** |
+| CI | GitHub Actions bloquante : types → lint → tests + couverture → build → e2e → publication Pages |
 
 ```bash
 npm install
 npm run dev        # serveur de développement
-npm run check      # types + lint + tests + build
-npm run e2e        # tests de bout en bout (Playwright)
+npm run check      # types + lint + tests avec couverture + build
+npm run e2e        # tests de bout en bout (Playwright ; PORT=5xxx pour changer de port)
 ```
 
 ## Direction artistique

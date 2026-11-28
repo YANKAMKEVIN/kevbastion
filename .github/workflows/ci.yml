@@ -28,7 +28,8 @@ jobs:
       - run: npm ci
       - run: npm run typecheck
       - run: npm run lint
-      - run: npm test
+      - name: Tests unitaires avec seuils de couverture (bloquants)
+        run: npm run coverage
       - run: npm run build
       - uses: actions/upload-artifact@v4
         with:
@@ -49,6 +50,13 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - run: npm run build
       - run: npm run e2e
+      - name: Mesures du rendu (perf.json)
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mesures-rendu
+          path: test-results/**/perf.json
+          if-no-files-found: warn
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
