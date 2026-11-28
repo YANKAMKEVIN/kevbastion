@@ -156,7 +156,7 @@ export class Hud {
     wait.innerHTML = `${icon('attendre', 22)}<span class="skill-name">Attendre</span>`;
     this.actions.append(wait);
     if (u.moved && !u.acted && u.lastPos) {
-      const undo = h('button', { class: 'skill minor', onclick: () => this.cb.onUndo() });
+      const undo = h('button', { class: 'skill minor', 'data-testid': 'annuler-deplacement', onclick: () => this.cb.onUndo() });
       undo.innerHTML = `${icon('annuler', 22)}<span class="skill-name">Annuler</span>`;
       this.actions.append(undo);
     }
@@ -189,7 +189,7 @@ export class Hud {
       h(
         'div',
         { class: 'preview-btns' },
-        h('button', { class: 'btn ghost', onclick: () => this.cb.onCancel() }, 'Retour'),
+        h('button', { class: 'btn ghost', 'data-testid': 'retour-cible', onclick: () => this.cb.onCancel() }, 'Retour'),
         h('button', { class: 'btn primary', 'data-testid': 'confirmer', onclick: () => this.cb.onConfirm() }, 'Confirmer'),
       ),
     );

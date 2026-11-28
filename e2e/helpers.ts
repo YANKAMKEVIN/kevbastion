@@ -21,11 +21,17 @@ export async function tileScreen(page: Page, x: number, y: number): Promise<{ x:
 
 export async function tap(page: Page, x: number, y: number): Promise<void> {
   const p = await tileScreen(page, x, y);
-  const touch = await page.evaluate(() => 'ontouchstart' in window);
+  // « ontouchstart » n'est plus exposé par Chromium récent même en émulation tactile : on se fie à maxTouchPoints.
+  const touch = await page.evaluate(() => navigator.maxTouchPoints > 0);
   if (touch) await page.touchscreen.tap(p.x, p.y);
   else await page.mouse.click(p.x, p.y);
 }
 
 export function kev<T>(page: Page, fn: string): Promise<T> {
   return page.evaluate((f) => new Function(`return (${f})(window.__KEV__)`)() as T, fn);
+}
+
+/** Attend la fin des animations (les touchers pendant une animation sont ignorés, comme en jeu). */
+export async function idle(page: Page): Promise<void> {
+  await expect.poll(() => kev<string>(page, '(k) => k.app.battle.mode')).not.toBe('busy');
 }
