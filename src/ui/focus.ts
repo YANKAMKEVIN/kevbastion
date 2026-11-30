@@ -50,7 +50,7 @@ export function trapFocus(container: HTMLElement, initial: HTMLElement | null, o
 
 const OVERLAY = '.modal-wrap, .dialogue';
 
-function topOverlay(): Element | undefined {
+export function topOverlay(): Element | undefined {
   const all = document.querySelectorAll(OVERLAY);
   return all[all.length - 1];
 }

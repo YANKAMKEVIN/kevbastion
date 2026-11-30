@@ -16,12 +16,14 @@ export interface Highlights {
   path: Pos[];
   zone: Pos[];
   hover: Pos | null;
+  /** Case du curseur clavier / manette. */
+  cursor: Pos | null;
   selected: string | null;
   targetable: Set<number>;
 }
 
 export const emptyHighlights = (): Highlights => ({
-  move: new Set(), range: new Set(), area: new Set(), path: [], zone: [], hover: null, selected: null, targetable: new Set(),
+  move: new Set(), range: new Set(), area: new Set(), path: [], zone: [], hover: null, cursor: null, selected: null, targetable: new Set(),
 });
 
 const PROP_SIZE: Record<PropKind, number> = {
@@ -217,6 +219,17 @@ export class BoardRenderer {
       ctx.strokeStyle = '#FFF6DA';
       ctx.lineWidth = 3;
       diamond(ctx, c, 0.98);
+      ctx.stroke();
+    }
+    if (this.hl.cursor && this.hl.cursor.x === p.x && this.hl.cursor.y === p.y) {
+      // Curseur clavier : double contour or lanterne qui respire, lisible sur toutes les surbrillances.
+      ctx.strokeStyle = 'rgba(20,26,46,0.85)';
+      ctx.lineWidth = 7;
+      diamond(ctx, c, 1.02);
+      ctx.stroke();
+      ctx.strokeStyle = `rgba(255,210,122,${0.75 + pulse * 0.25})`;
+      ctx.lineWidth = 4;
+      diamond(ctx, c, 1.02);
       ctx.stroke();
     }
   }

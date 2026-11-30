@@ -72,7 +72,7 @@ export function tutorial(root: HTMLElement): Promise<void> {
     // Raccourcis montrés seulement sans écran tactile (ordinateur) : inutiles au doigt.
     // (maxTouchPoints plutôt que les requêtes média « hover / pointer », qui varient selon les environnements.)
     if (navigator.maxTouchPoints === 0)
-      tips.push(['Clavier', '1 à 3 compétences, Entrée confirmer ou finir le tour, Espace attendre, Tab héros suivant, Z annuler le déplacement, Échap annuler ou ouvrir le menu.']);
+      tips.push(['Clavier', 'Flèches pour le curseur et Entrée pour agir sur sa case, 1 à 3 compétences, Espace attendre, F finir le tour, Tab héros suivant, Z annuler le déplacement, Échap annuler ou ouvrir le menu.']);
     let release = (): void => undefined;
     const ok = h('button', { class: 'btn primary', 'data-testid': 'tuto-ok', onclick: () => (release(), wrap.remove(), resolve()) }, 'À l’assaut !');
     const wrap = h(

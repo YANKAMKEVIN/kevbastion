@@ -9,6 +9,8 @@ import { browserStore } from './platform/storage';
 import { preloadCore } from './render/assets';
 import { installTestHook } from './platform/testhook';
 import { initNatif } from './native/natif';
+import { attachGamepad } from './platform/padloop';
+import { padAction } from './ui/padnav';
 
 // Une illustration absente ne doit jamais afficher l'icône d'image cassée.
 document.addEventListener(
@@ -29,6 +31,7 @@ async function boot(): Promise<void> {
   const app = new App(root, browserStore());
   installTestHook(app);
   initNatif(app);
+  attachGamepad((b) => padAction(b, app));
   app.go('titre');
 }
 
