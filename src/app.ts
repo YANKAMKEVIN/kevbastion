@@ -162,10 +162,14 @@ export class App implements AppApi {
     if (this.battle === ctrl) ctrl.start();
   }
 
+  /** Menu de pause : la Rouille (ou le rejeu) attend vraiment que le joueur reprenne. */
   private battleMenu(m: MissionDef): void {
+    const ctrl = this.battle;
+    const resume = (): void => ctrl?.setPaused(false);
+    ctrl?.setPaused(true);
     modal(this.root, 'Pause', h('p', {}, `Mission ${m.index} · ${m.name}`), [
-      { label: 'Reprendre', cls: 'primary', fn: () => undefined },
-      { label: 'Options', cls: 'ghost', fn: () => this.openOptions() },
+      { label: 'Reprendre', cls: 'primary', testid: 'reprendre-combat', fn: resume },
+      { label: 'Options', cls: 'ghost', fn: () => this.openOptions(resume) },
       { label: 'Recommencer', cls: 'ghost', fn: () => void this.startMission(m) },
       {
         label: 'Quitter le combat',
@@ -225,11 +229,13 @@ export class App implements AppApi {
         if (!this.replayMatched) console.warn('Rejeu : le dénouement diffère du combat original');
         back();
       },
-      onMenu: () =>
+      onMenu: () => {
+        ctrl.setPaused(true);
         modal(this.root, 'Rejeu', h('p', {}, `Mission ${last.mission.index} · ${last.mission.name}`), [
-          { label: 'Continuer le rejeu', cls: 'primary', fn: () => undefined },
+          { label: 'Continuer le rejeu', cls: 'primary', testid: 'continuer-rejeu', fn: () => ctrl.setPaused(false) },
           { label: 'Quitter le rejeu', cls: 'ghost', testid: 'quitter-rejeu', fn: back },
-        ]),
+        ]);
+      },
       replay: last.actions,
     });
     this.battle = ctrl;

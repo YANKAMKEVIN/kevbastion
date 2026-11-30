@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { computeHighlights } from '../src/battle/highlights';
-import { keyCommand, nextReady } from '../src/battle/keys';
+import { keyCommand, keyForBoard, nextReady } from '../src/battle/keys';
 import { AMBIENT_INTERVAL, canvasResolution, FrameLoop, MAX_DT, type LoopEnv } from '../src/battle/loop';
 import { getUnit } from '../src/core/battle';
 import { key } from '../src/core/grid';
@@ -171,6 +171,27 @@ describe('raccourcis clavier', () => {
     expect(nextReady(r, 'b')?.id).toBe('a');
     expect(nextReady(r, null)?.id).toBe('a');
     expect(nextReady([], null)).toBeUndefined();
+  });
+  const ev = (key: string, tagName?: string, mods: Partial<Record<'altKey' | 'ctrlKey' | 'metaKey', boolean>> = {}) => ({
+    key, target: tagName ? ({ tagName } as unknown as EventTarget) : null, altKey: false, ctrlKey: false, metaKey: false, ...mods,
+  });
+  it('les touches tapées hors contrôle vont au plateau', () => {
+    expect(keyForBoard(ev('Enter'))).toBe(true);
+    expect(keyForBoard(ev(' ', 'BODY'))).toBe(true);
+    expect(keyForBoard(ev('1', 'CANVAS'))).toBe(true);
+  });
+  it('Entrée ou Espace sur un bouton activent le bouton seul (pas de double action)', () => {
+    expect(keyForBoard(ev('Enter', 'BUTTON'))).toBe(false);
+    expect(keyForBoard(ev(' ', 'BUTTON'))).toBe(false);
+    // Les raccourcis qui ne sont pas des touches d'activation restent actifs depuis un bouton du HUD.
+    expect(keyForBoard(ev('2', 'BUTTON'))).toBe(true);
+    expect(keyForBoard(ev('Escape', 'BUTTON'))).toBe(true);
+  });
+  it('les champs de formulaire et les combinaisons du navigateur gardent leurs touches', () => {
+    for (const tag of ['INPUT', 'SELECT', 'TEXTAREA']) expect(keyForBoard(ev('Enter', tag))).toBe(false);
+    expect(keyForBoard(ev('z', undefined, { ctrlKey: true }))).toBe(false);
+    expect(keyForBoard(ev('1', undefined, { altKey: true }))).toBe(false);
+    expect(keyForBoard(ev('Tab', undefined, { metaKey: true }))).toBe(false);
   });
 });
 

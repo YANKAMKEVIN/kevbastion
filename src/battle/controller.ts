@@ -8,6 +8,7 @@ import { attachPointer } from '../platform/pointer';
 import { loadImage } from '../render/assets';
 import { BoardRenderer, emptyHighlights } from '../render/board';
 import { pickTile, type Pt } from '../render/iso';
+import { overlayOpen } from '../ui/focus';
 import { Hud } from '../ui/hud';
 import { animateEvents } from './animate';
 import { fitBoard } from './framing';
@@ -45,6 +46,9 @@ export class BattleController implements InputTarget {
   private destroyed = false;
   private endArmed = false;
   private resizeObs: ResizeObserver;
+  /** Menu de pause ouvert : l'IA et le rejeu attendent avant leur action suivante. */
+  private resumeGate: Promise<void> | null = null;
+  private resumeNow: () => void = () => undefined;
 
   constructor(private root: HTMLElement, readonly state: BattleState, readonly mission: MissionDef, private host: BattleHost) {
     this.opening = cloneBattle(state);
@@ -60,7 +64,7 @@ export class BattleController implements InputTarget {
       onEndTurn: () => this.endTurn(),
       onConfirm: () => this.confirm(),
       onCancel: () => this.cancelTarget(),
-      onMenu: () => host.onMenu(),
+      onMenu: () => this.menu(),
       onSpeed: () => this.hud.setSpeed(host.cycleSpeed()),
       onPick: (id) => {
         if (this.sel.mode !== 'busy' && this.state.phase === 'heros' && !host.replay) this.select(id);
@@ -105,6 +109,7 @@ export class BattleController implements InputTarget {
 
   destroy(): void {
     this.destroyed = true;
+    this.setPaused(false);
     this.loop.stop();
     this.detach();
     window.removeEventListener('keydown', this.onKey);
@@ -114,7 +119,10 @@ export class BattleController implements InputTarget {
   }
 
   private onKey = (e: KeyboardEvent): void => {
+    // Une fenêtre (pause, options, dialogue, tutoriel) par-dessus le plateau garde le clavier pour elle.
+    if (overlayOpen()) return;
     if (!this.host.replay) handleKey(this, e);
+    else if (e.key === 'Escape') this.menu();
   };
 
   private resize(refit: boolean): void {
@@ -227,6 +235,23 @@ export class BattleController implements InputTarget {
     void this.runAi(true);
   }
 
+  menu(): void {
+    if (!this.ended && !this.destroyed) this.host.onMenu();
+  }
+
+  /** Met en pause (ou relance) l'enchaînement des actions de l'IA et du rejeu ; l'animation en cours se termine. */
+  setPaused(on: boolean): void {
+    if (on && !this.resumeGate) this.resumeGate = new Promise((r) => (this.resumeNow = r));
+    else if (!on && this.resumeGate) {
+      this.resumeGate = null;
+      this.resumeNow();
+    }
+  }
+
+  get paused(): boolean {
+    return this.resumeGate !== null;
+  }
+
   /** Relance l'IA si le mode automatique vient d'être activé pendant la phase des héros. */
   kick(): void {
     if (this.sel.mode !== 'busy' && this.state.phase === 'heros' && !this.state.outcome && !this.host.replay) void this.runAi();
@@ -292,6 +317,8 @@ export class BattleController implements InputTarget {
     let guard = 0;
     while (!this.state.outcome && !this.destroyed && guard++ < 400) {
       if (this.state.phase === 'heros' && !this.host.autoplay()) break;
+      if (this.resumeGate) await this.resumeGate;
+      if (this.destroyed) return;
       const acts = nextAiActions(this.state);
       for (const a of acts) {
         await this.play(this.apply(a));
@@ -309,6 +336,8 @@ export class BattleController implements InputTarget {
     this.sel.mode = 'busy';
     this.refresh();
     for (let i = 0; i < actions.length && !this.destroyed; i++) {
+      if (this.resumeGate) await this.resumeGate;
+      if (this.destroyed) return;
       const r = this.exec(actions[i] as Action);
       if (!r.ok) {
         this.hud.toast(`Rejeu interrompu : ${r.error}`);
