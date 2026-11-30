@@ -69,8 +69,9 @@ export function tutorial(root: HTMLElement): Promise<void> {
       ['Menaces', 'Touchez un ennemi pour voir toute la zone qu’il peut frapper au prochain tour.'],
       ['Caméra', 'Glissez pour déplacer la vue, pincez ou utilisez la molette pour zoomer.'],
     ];
-    // Raccourcis montrés seulement avec une souris (ordinateur) : inutiles au doigt.
-    if (window.matchMedia?.('(hover: hover) and (pointer: fine)').matches)
+    // Raccourcis montrés seulement sans écran tactile (ordinateur) : inutiles au doigt.
+    // (maxTouchPoints plutôt que les requêtes média « hover / pointer », qui varient selon les environnements.)
+    if (navigator.maxTouchPoints === 0)
       tips.push(['Clavier', '1 à 3 compétences, Entrée confirmer ou finir le tour, Espace attendre, Tab héros suivant, Z annuler le déplacement, Échap annuler ou ouvrir le menu.']);
     let release = (): void => undefined;
     const ok = h('button', { class: 'btn primary', 'data-testid': 'tuto-ok', onclick: () => (release(), wrap.remove(), resolve()) }, 'À l’assaut !');
