@@ -26,9 +26,7 @@ async function smallTargets(page: Page): Promise<string[]> {
 }
 
 test.describe('cibles tactiles de 44 px', () => {
-  test.beforeEach(({}, info) => {
-    test.skip(info.project.name !== 'mobile', 'Cibles au doigt (mobile)');
-  });
+  test.skip(({ isMobile }) => !isMobile, 'Cibles au doigt (mobile)');
 
   test('titre, carte, campement et options', async ({ page }) => {
     await freshStart(page);

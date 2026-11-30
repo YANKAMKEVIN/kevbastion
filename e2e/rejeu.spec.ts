@@ -70,6 +70,27 @@ test.describe('revoir le combat', () => {
     await expect.poll(() => kev<string>(page, '(k) => k.screen()')).toBe('carte');
   });
 
+  test('le menu du rejeu (ou Échap) met le rejeu en pause jusqu’à « Continuer le rejeu »', async ({ page }) => {
+    await winFirstMission(page);
+    await page.getByTestId('revoir').click();
+    await expect(page.getByTestId('badge-rejeu')).toBeVisible();
+    await page.getByTestId('menu').click();
+    await expect(page.getByTestId('continuer-rejeu')).toBeFocused();
+    const journal = () => kev<number>(page, '(k) => k.app.battle.journal.length');
+    await page.waitForTimeout(1500);
+    const frozen = await journal();
+    await page.waitForTimeout(2000);
+    expect(await journal()).toBe(frozen);
+    await page.getByTestId('continuer-rejeu').click();
+    await expect.poll(journal).toBeGreaterThan(frozen);
+    if (test.info().project.name === 'bureau') {
+      await page.keyboard.press('Escape');
+      await expect(page.getByTestId('quitter-rejeu')).toBeVisible();
+      await page.keyboard.press('Escape');
+      await expect(page.locator('.modal-wrap')).toHaveCount(0);
+    }
+  });
+
   test('au doigt : le bouton « Revoir le combat » se touche et le rejeu démarre', async ({ page }, info) => {
     test.skip(info.project.name !== 'mobile', 'Parcours tactile (mobile)');
     await winFirstMission(page);

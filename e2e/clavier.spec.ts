@@ -18,9 +18,7 @@ async function firstBattle(page: Page): Promise<void> {
 }
 
 test.describe('clavier et fenêtres', () => {
-  test.beforeEach(({}, info) => {
-    test.skip(info.project.name !== 'bureau', 'Commandes au clavier (bureau)');
-  });
+  test.skip(({ isMobile }) => isMobile, 'Commandes au clavier (bureau)');
 
   test('Entrée et Espace pendant le dialogue d’introduction ne jouent pas le tour derrière lui', async ({ page }) => {
     await intro(page);
