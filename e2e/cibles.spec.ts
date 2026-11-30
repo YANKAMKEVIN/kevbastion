@@ -70,3 +70,23 @@ test.describe('cibles tactiles de 44 px', () => {
     expect(await smallTargets(page)).toEqual([]);
   });
 });
+
+test.describe('téléphone couché', () => {
+  test.skip(({ isMobile }) => !isMobile, 'Cibles au doigt (mobile)');
+  test.use({ viewport: { width: 863, height: 393 } });
+
+  test('boutons d’action visibles sans défiler et cibles de 44 px (carte, tutoriel, combat)', async ({ page }) => {
+    await freshStart(page);
+    expect(await smallTargets(page)).toEqual([]);
+    await page.getByTestId('nouvelle-partie').tap();
+    // Avant : « Lancer la mission » était sous le bas du panneau, il fallait le faire défiler pour le trouver.
+    await expect(page.getByTestId('lancer')).toBeInViewport({ ratio: 1 });
+    expect(await smallTargets(page)).toEqual([]);
+    await page.getByTestId('lancer').tap();
+    await page.getByTestId('passer').tap();
+    // Le tutoriel est plus haut que l'écran : son bouton reste collé en bas, visible.
+    await expect(page.getByTestId('tuto-ok')).toBeInViewport({ ratio: 1 });
+    await page.getByTestId('tuto-ok').tap();
+    expect(await smallTargets(page)).toEqual([]);
+  });
+});

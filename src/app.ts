@@ -48,10 +48,9 @@ export class App implements AppApi {
     this.data = r.data;
     if (r.status === 'restauree') this.loadNotice = `Sauvegarde restaurée (${r.reason}).`;
     audio.setVolumes(this.data.settings.volume, this.data.settings.music);
-    const started = performance.now();
+    // Temps de jeu : seulement onglet visible (un onglet oublié en arrière-plan ne compte pas).
     window.setInterval(() => {
-      this.data.stats.playSeconds += 30;
-      void started;
+      if (!document.hidden) this.data.stats.playSeconds += 30;
     }, 30000);
     document.addEventListener('visibilitychange', () => {
       if (document.hidden) this.save();
