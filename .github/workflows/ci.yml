@@ -50,9 +50,6 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - run: npm run build
       - run: npm run e2e
-      - name: TEMP diff captures en base64
-        if: failure()
-        run: for f in $(find test-results -name '*-actual.png' | grep -v retry | head -18); do echo "B64 $f"; base64 -w 3000 "$f"; echo "FIN64"; done
       - name: Mesures du rendu (perf.json)
         uses: actions/upload-artifact@v4
         if: always()
