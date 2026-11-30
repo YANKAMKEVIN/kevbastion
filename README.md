@@ -15,6 +15,7 @@ Jeu **original** de tactique au tour par tour sur grille isométrique, jouable d
 - **Tactique lisible** : dégâts déterministes avec aperçu exact avant de confirmer, bonus de hauteur, encerclement, couvert de forêt, poussées contre les obstacles (choc + étourdissement), zone de menace de chaque ennemi.
 - **Progression** : expérience et niveaux, améliorations au campement (vigueur, force, armure) payées en éclats, composition de l’escouade.
 - 3 difficultés, vitesses d’animation, annulation du déplacement, reprise d’un combat en cours.
+- **Accessible au clavier et au doigt** : raccourcis en combat (1-3 compétences, Entrée confirmer / fin du tour, Espace attendre, Tab héros suivant, Z annuler le déplacement, Échap annuler ou ouvrir le menu), fenêtres qui gardent le focus (Tab bouclé, Échap pour fermer, focus rendu), dialogues avançables à Entrée / Espace, contour de focus visible, cibles tactiles d’au moins 44 px. Le menu de pause arrête vraiment la Rouille.
 - **Revoir le combat** : depuis l’écran de bilan, le combat qui vient de se terminer est rejoué à l’identique, action par action, avec ses animations (sans rien changer à la campagne).
 
 ## Technique
@@ -27,7 +28,7 @@ Jeu **original** de tactique au tour par tour sur grille isométrique, jouable d
 | Sons | Synthèse WebAudio (aucun fichier audio à télécharger), musique générative par biome |
 | Sauvegarde | Enveloppe versionnée `{game, version, savedAt, checksum, data}`, migrations successives (v1 → v2), assainissement champ par champ, copie de secours automatique, repli mémoire si `localStorage` est indisponible, sauvegarde du combat en cours à chaque tour |
 | Mobile | Gestes unifiés (toucher, glisser, pincer), interface adaptée portrait/paysage, zones sûres, images WebP légères, rendu suspendu quand l’onglet est caché |
-| Tests | Vitest : 259 tests unitaires avec **seuils de couverture bloquants** (moteur ≥ 97 % des lignes) (moteur, règles, IA, objectifs, sauvegarde du combat en cours, données des missions, aperçu, boucle d’affichage) dont un **bot qui termine toute la campagne** en facile et normal et un **rejeu déterministe** des 10 missions (journal d’actions → même état final, y compris après sauvegarde/reprise à mi-combat) · Playwright : parcours joués au doigt (mobile) et à la souris (bureau), **rejeu « Revoir le combat »** vérifié contre le combat original, **mesure automatisée du rendu** (coût du dessin et images par seconde en combat animé, processeur ralenti ×4 sur mobile, `perf.json` en artefact de CI) + **parcours complet des 10 missions par le bot à travers les vrais écrans** |
+| Tests | Vitest : 265 tests unitaires avec **seuils de couverture bloquants** (moteur ≥ 97 % des lignes) (moteur, règles, IA, objectifs, sauvegarde du combat en cours, données des missions, aperçu, boucle d’affichage) dont un **bot qui termine toute la campagne** en facile et normal et un **rejeu déterministe** des 10 missions (journal d’actions → même état final, y compris après sauvegarde/reprise à mi-combat) · Playwright : parcours joués au doigt (mobile) et à la souris (bureau), **rejeu « Revoir le combat »** vérifié contre le combat original, **mesure automatisée du rendu** (coût du dessin et images par seconde en combat animé, processeur ralenti ×4 sur mobile, `perf.json` en artefact de CI) + **parcours complet des 10 missions par le bot à travers les vrais écrans** · **clavier et fenêtres** (focus, Échap, vraie pause) · **cibles tactiles ≥ 44 px** (portrait et paysage) · **captures de référence** de 9 écrans en bureau et mobile (`e2e/captures/`, tolérance 1 %) |
 | CI | GitHub Actions bloquante : types → lint → tests + couverture → build → e2e → publication Pages |
 
 ```bash
@@ -35,7 +36,12 @@ npm install
 npm run dev        # serveur de développement
 npm run check      # types + lint + tests avec couverture + build
 npm run e2e        # tests de bout en bout (Playwright ; PORT=5xxx pour changer de port)
+npm run e2e -- visual --update-snapshots   # régénérer les captures de référence (puis relire les images)
 ```
+
+## Décisions en attente
+
+- **Export / import du journal de combat** (partager un rejeu entre appareils) : non fait, à décider (format, où le proposer dans l’interface).
 
 ## Direction artistique
 

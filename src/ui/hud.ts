@@ -83,7 +83,7 @@ export class Hud {
     for (const u of heroes) {
       const b = h('button', {
         class: `roster-hero ${u.ready ? 'ready' : 'done'} ${u.id === selected ? 'sel' : ''}`,
-        'aria-label': u.kind,
+        'aria-label': `${HEROES[u.kind as keyof typeof HEROES]?.name ?? u.kind}, ${u.hp}/${u.maxHp} PV${u.ready ? '' : ', a déjà agi'}`,
         'data-testid': `roster-${u.id}`,
         onclick: () => this.cb.onPick(u.id),
       });

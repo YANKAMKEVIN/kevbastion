@@ -6,7 +6,7 @@ import { audio } from '../audio/sfx';
 import type { BoardRenderer } from '../render/board';
 import type { Pt } from '../render/iso';
 import { previewArea, type Mode } from './highlights';
-import { keyCommand, nextReady } from './keys';
+import { keyCommand, keyForBoard, nextReady } from './keys';
 
 /** Sélection courante du joueur pendant la phase des héros. */
 export interface Selection {
@@ -30,6 +30,8 @@ export interface InputTarget {
   cancelTarget(): void;
   confirm(): void;
   endTurn(): void;
+  /** Ouvre le menu de pause. */
+  menu(): void;
   run(actions: Action[]): Promise<void>;
 }
 
@@ -40,8 +42,15 @@ function accepting(c: InputTarget): boolean {
 
 /** Raccourcis clavier. */
 export function handleKey(c: InputTarget, e: KeyboardEvent): void {
-  if (!accepting(c) || e.target instanceof HTMLInputElement) return;
+  if (!keyForBoard(e)) return;
   const cmd = keyCommand(e.key);
+  // Échap sans rien à annuler ouvre le menu de pause, à tout moment (seul accès clavier au menu : Tab change de héros).
+  if (cmd?.type === 'cancel' && (!accepting(c) || (c.sel.mode !== 'target' && !c.sel.selected))) {
+    e.preventDefault();
+    c.menu();
+    return;
+  }
+  if (!accepting(c)) return;
   const u = c.unit;
   if (!cmd) return;
   switch (cmd.type) {

@@ -1,6 +1,7 @@
 import { livingUnits } from '../core/battle';
 import type { BattleState } from '../core/types';
 import type { BoardRenderer } from '../render/board';
+import { canvasResolution } from './loop';
 
 /** Cadrage initial ; en portrait étroit on zoome sur l'escouade pour garder des cases lisibles au doigt. */
 export function fitBoard(renderer: BoardRenderer, state: BattleState): void {
@@ -17,4 +18,18 @@ export function fitBoard(renderer: BoardRenderer, state: BattleState): void {
     cam.y = cam.y * 0.4 + cy * 0.6;
     cam.clamp(renderer.bounds());
   }
+}
+
+/** Dimensionne le canevas (DPR plafonné) et la zone utile de la caméra, entre le haut et la barre du bas du HUD. */
+export function sizeBoard(root: HTMLElement, canvas: HTMLCanvasElement, renderer: BoardRenderer): void {
+  const w = root.clientWidth;
+  const h = root.clientHeight;
+  const res = canvasResolution(w, h, window.devicePixelRatio);
+  canvas.width = res.width;
+  canvas.height = res.height;
+  canvas.style.width = `${w}px`;
+  canvas.style.height = `${h}px`;
+  const top = 64;
+  const bottom = (root.querySelector('.hud-bottom') as HTMLElement | null)?.offsetHeight ?? 120;
+  renderer.camera.view = { left: 0, top, width: w, height: Math.max(120, h - top - bottom) };
 }

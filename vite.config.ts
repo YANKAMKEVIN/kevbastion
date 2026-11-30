@@ -11,7 +11,7 @@ export default defineConfig({
       reporter: ['text-summary', 'text', 'json-summary'],
       // Code testable sans navigateur : moteur, données, logique de combat et de rendu pure.
       // L'interface (écrans, HUD, dessin du canevas) est couverte par les tests de bout en bout Playwright.
-      include: ['src/core/**', 'src/data/**', 'src/battle/{highlights,info,keys,loop,preview}.ts'],
+      include: ['src/core/**', 'src/data/**', 'src/battle/{highlights,info,keys,loop,pause,preview}.ts'],
       exclude: ['src/core/types.ts'],
       // Seuils bloquants en CI, quelques points sous la mesure actuelle pour éviter les faux échecs.
       thresholds: {
