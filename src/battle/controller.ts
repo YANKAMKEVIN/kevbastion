@@ -7,14 +7,15 @@ import { audio } from '../audio/sfx';
 import { attachPointer } from '../platform/pointer';
 import { loadImage } from '../render/assets';
 import { BoardRenderer, emptyHighlights } from '../render/board';
-import { pickTile, type Pt } from '../render/iso';
+import { pickTile, toWorld, type Pt } from '../render/iso';
 import { overlayOpen } from '../ui/focus';
 import { Hud } from '../ui/hud';
 import { animateEvents } from './animate';
 import { fitBoard, sizeBoard } from './framing';
 import { syncHud } from './hudsync';
+import { nearestTarget } from './cursor';
 import { computeHighlights, type Mode } from './highlights';
-import { handleHover, handleKey, handleTap, type InputTarget, type Selection } from './input';
+import { handleHover, handleKey, handleTap, hoverTile, type InputTarget, type Selection } from './input';
 import { FrameLoop } from './loop';
 import { PauseGate } from './pause';
 
@@ -36,7 +37,7 @@ export class BattleController implements InputTarget {
   readonly renderer = new BoardRenderer();
   readonly hud: Hud;
   private ctx: CanvasRenderingContext2D;
-  readonly sel: Selection = { mode: 'idle', selected: null, skill: null, pending: null };
+  readonly sel: Selection = { mode: 'idle', selected: null, skill: null, pending: null, cursor: null };
   readonly loop: FrameLoop;
   /** Instantané de départ et actions acceptées depuis : de quoi revoir le combat à l'identique. */
   readonly opening: BattleState;
@@ -74,7 +75,11 @@ export class BattleController implements InputTarget {
     this.renderer.showGrid = host.showGrid();
     void loadImage(`fonds/${mission.biome}.webp`);
     this.detach = attachPointer(this.canvas, {
-      tap: (p) => handleTap(this, p),
+      tap: (p) => {
+        // Au doigt ou à la souris, le curseur du clavier s'efface (il revient à la prochaine flèche).
+        this.sel.cursor = null;
+        handleTap(this, p);
+      },
       hover: (p) => handleHover(this, p),
       pan: (dx, dy) => {
         this.renderer.camera.pan(dx, dy);
@@ -145,6 +150,19 @@ export class BattleController implements InputTarget {
     this.loop.invalidate();
   }
 
+  reveal(p: Pos): void {
+    const cam = this.renderer.camera;
+    const sp = cam.toScreen(toWorld(this.state.map, p));
+    const v = cam.view;
+    const m = Math.min(64, v.width / 4, v.height / 4);
+    const dx = sp.x < v.left + m ? v.left + m - sp.x : sp.x > v.left + v.width - m ? v.left + v.width - m - sp.x : 0;
+    const dy = sp.y < v.top + m ? v.top + m - sp.y : sp.y > v.top + v.height - m ? v.top + v.height - m - sp.y : 0;
+    if (dx === 0 && dy === 0) return;
+    cam.pan(dx, dy);
+    cam.clamp(this.renderer.bounds());
+    this.loop.invalidate();
+  }
+
   get unit(): Unit | undefined {
     return this.sel.selected ? getUnit(this.state, this.sel.selected) : undefined;
   }
@@ -152,6 +170,8 @@ export class BattleController implements InputTarget {
   /** Recalcule surbrillances et interface selon le mode courant. */
   refresh(): void {
     this.renderer.hl = computeHighlights(this.state, { mode: this.sel.mode, unit: this.unit, skill: this.sel.skill, pending: this.sel.pending });
+    // Le curseur ne se montre que lorsque le joueur peut agir.
+    if (this.sel.mode !== 'busy' && this.state.phase === 'heros' && !this.host.replay) this.renderer.hl.cursor = this.sel.cursor;
     this.loop?.invalidate();
     syncHud(this.hud, this.state, this.sel, this.unit);
   }
@@ -163,7 +183,14 @@ export class BattleController implements InputTarget {
     const u = this.unit;
     this.sel.mode = u && u.team === 'heros' ? 'unit' : 'idle';
     if (u) audio.play('select');
+    if (u && this.sel.cursor) this.cursorTo(u.pos);
     this.refresh();
+  }
+
+  /** Pose le curseur du clavier sur une case et garde la vue dessus. */
+  private cursorTo(p: Pos): void {
+    this.sel.cursor = { ...p };
+    this.reveal(p);
   }
 
   chooseSkill(id: string): void {
@@ -178,7 +205,11 @@ export class BattleController implements InputTarget {
     this.sel.pending = sk.targets === 'soi' ? u.pos : targets.length === 1 ? (targets[0] as Pos) : null;
     if (targets.length === 0) this.hud.toast('Aucune cible à portée depuis cette case.');
     else if (!this.sel.pending) this.hud.showSkillHelp(id);
+    // Au clavier, le curseur saute sur la cible retenue ou la plus proche.
+    const aim = this.sel.cursor ? (this.sel.pending ?? nearestTarget(targets, this.sel.cursor)) : null;
+    if (aim) this.cursorTo(aim);
     this.refresh();
+    if (aim && !this.sel.pending) hoverTile(this, aim);
   }
 
   cancelTarget(): void {

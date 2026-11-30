@@ -1,11 +1,19 @@
-/** Raccourcis clavier (bureau) : 1-3 compétences, Espace attendre, Entrée confirmer / fin du tour, Échap annuler (ou ouvrir le menu de pause s'il n'y a rien à annuler), Z annuler le déplacement, Tab héros suivant. */
+import { ARROWS } from './cursor';
+
+/**
+ * Raccourcis clavier : 1-3 compétences, Espace attendre, Entrée agir sur la case du curseur (sinon
+ * confirmer / fin du tour), F fin du tour, flèches déplacer le curseur, Échap annuler (ou ouvrir le
+ * menu de pause s'il n'y a rien à annuler), Z annuler le déplacement, Tab héros suivant.
+ */
 export type KeyCommand =
   | { type: 'skill'; slot: number }
   | { type: 'cancel' }
   | { type: 'wait' }
   | { type: 'enter' }
   | { type: 'undo' }
-  | { type: 'next' };
+  | { type: 'next' }
+  | { type: 'end' }
+  | { type: 'cursor'; dx: number; dy: number };
 
 export function keyCommand(key: string): KeyCommand | null {
   if (key === '1' || key === '2' || key === '3') return { type: 'skill', slot: Number(key) - 1 };
@@ -14,6 +22,9 @@ export function keyCommand(key: string): KeyCommand | null {
   if (key === 'Enter') return { type: 'enter' };
   if (key.toLowerCase() === 'z') return { type: 'undo' };
   if (key === 'Tab') return { type: 'next' };
+  if (key.toLowerCase() === 'f') return { type: 'end' };
+  const arrow = ARROWS[key];
+  if (arrow) return { type: 'cursor', dx: arrow[0], dy: arrow[1] };
   return null;
 }
 
