@@ -37,6 +37,12 @@ export class Audio {
   volume = 0.7;
   music = 0.5;
 
+  /** Appli passée derrière (ou revenue) : le son s'arrête puis reprend où il en était. */
+  sleep(on: boolean): void {
+    if (!this.ctx) return;
+    void (on ? this.ctx.suspend() : this.ctx.resume());
+  }
+
   /** Doit être appelé depuis un geste utilisateur (politique des navigateurs). */
   unlock(): void {
     if (this.ctx) {

@@ -16,6 +16,9 @@ import { optionsModal } from './ui/screens/options';
 import { resultsScreen } from './ui/screens/results';
 import { titleScreen } from './ui/screens/title';
 import { worldMapScreen } from './ui/screens/worldmap';
+import { overlayOpen } from './ui/focus';
+import type { ActionRetour, EtatRetour } from './native/retour';
+import type { JeuNatif } from './native/natif';
 
 export type ScreenName = 'titre' | 'carte' | 'camp' | 'combat' | 'resultats' | 'rejeu';
 
@@ -30,7 +33,7 @@ export interface LastBattle {
 }
 
 /** Application : écrans, sauvegarde, cycle de vie des combats. */
-export class App implements AppApi {
+export class App implements AppApi, JeuNatif {
   data: CampaignData;
   selectedMission = 'm1';
   screen: ScreenName = 'titre';
@@ -55,6 +58,27 @@ export class App implements AppApi {
     document.addEventListener('visibilitychange', () => {
       if (document.hidden) this.save();
     });
+  }
+
+  /** Appli Android : ce que le bouton retour trouve à l'écran. */
+  etatRetour(): EtatRetour {
+    return { ecran: this.screen, fenetre: overlayOpen() };
+  }
+
+  retour(a: Exclude<ActionRetour, 'quitter'>): void {
+    if (a === 'titre' || a === 'carte') return this.go(a);
+    if (a !== 'echap') return;
+    // Même effet qu'Échap : la fenêtre du dessus se ferme, le dialogue passe, le combat annule ou met en pause.
+    const cible = document.activeElement instanceof HTMLElement ? document.activeElement : document.body;
+    cible.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', code: 'Escape', bubbles: true }));
+  }
+
+  /** Appli passée derrière : partie enregistrée, son coupé, et le combat attend en pause au retour. */
+  veille(hidden: boolean): void {
+    audio.sleep(hidden);
+    if (!hidden) return;
+    this.save();
+    if ((this.screen === 'combat' || this.screen === 'rejeu') && !overlayOpen()) this.battle?.menu();
   }
 
   save(): void {

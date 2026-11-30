@@ -8,6 +8,7 @@ import { App } from './app';
 import { browserStore } from './platform/storage';
 import { preloadCore } from './render/assets';
 import { installTestHook } from './platform/testhook';
+import { initNatif } from './native/natif';
 
 // Une illustration absente ne doit jamais afficher l'icône d'image cassée.
 document.addEventListener(
@@ -27,6 +28,7 @@ async function boot(): Promise<void> {
   document.getElementById('loader')?.remove();
   const app = new App(root, browserStore());
   installTestHook(app);
+  initNatif(app);
   app.go('titre');
 }
 

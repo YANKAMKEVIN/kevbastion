@@ -18,6 +18,16 @@ Jeu **original** de tactique au tour par tour sur grille isométrique, jouable d
 - **Accessible au clavier et au doigt** : raccourcis en combat (1-3 compétences, Entrée confirmer / fin du tour, Espace attendre, Tab héros suivant, Z annuler le déplacement, Échap annuler ou ouvrir le menu), fenêtres qui gardent le focus (Tab bouclé, Échap pour fermer, focus rendu), dialogues avançables à Entrée / Espace, contour de focus visible, cibles tactiles d’au moins 44 px. Le menu de pause arrête vraiment la Rouille.
 - **Revoir le combat** : depuis l’écran de bilan, le combat qui vient de se terminer est rejoué à l’identique, action par action, avec ses animations (sans rien changer à la campagne).
 
+## Appli Android
+
+APK installable (Capacitor), plein écran, icône et écran de démarrage : Brune la Bastion devant le phare au coucher du soleil (illustrations du jeu). L’APK se télécharge depuis le téléphone : <https://github.com/yankamkevin/kevbastion/releases/latest/download/kevbastion.apk> (l’ouvrir, puis autoriser l’installation).
+
+- Bouton retour, comme Échap : une fenêtre se ferme, un dialogue passe, en combat il annule la sélection puis ouvre la pause ; campement → carte → titre ; au titre, il quitte l’appli. Sur le bilan il ne fait rien (ses boutons décident de la suite).
+- Quand l’appli passe derrière, la partie est enregistrée, le son se coupe et le combat attend en pause au retour.
+- Tout est embarqué, polices comprises : l’appli marche hors ligne.
+
+La CI (`.github/workflows/android.yml`) construit l’APK, le fait jouer au doigt sur un émulateur Android (`e2e/android.mjs` : options, carte, campement, mission 1, Brune déplacée sur le plateau, pause, arrière-plan, paysage) puis le publie dans les Releases à chaque fusion. Signature : secrets `ANDROID_KEYSTORE_BASE64` et `ANDROID_KEYSTORE_PASSWORD`, créés par `bash mobile/creer-cle.sh`.
+
 ## Technique
 
 | Sujet | Choix |

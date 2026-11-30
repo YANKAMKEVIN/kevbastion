@@ -1,0 +1,10 @@
+{
+  "$comment": "Kit mobile : fond = l'illustration de l'écran titre (public/assets/ui/titre.webp), recadrée sur le phare au coucher du soleil ; premier plan = Brune la Bastion (sprite détouré du jeu). appId et nom : capacitor.config.json.",
+  "icon": {
+    "background": "public/assets/ui/titre.webp",
+    "backgroundCrop": { "left": 972, "top": 100, "width": 700, "height": 700 },
+    "foreground": "public/assets/sprites/brune.webp",
+    "glow": "#f2b544",
+    "color": "#141a2e"
+  }
+}
