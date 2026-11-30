@@ -8,11 +8,14 @@ import { freshStart, kev } from './helpers';
  */
 
 async function settle(page: Page): Promise<void> {
+  // Souris hors de l'interface (aucun survol), polices et images chargées, puis deux images d'affichage.
+  await page.mouse.move(0, 0);
+  await page.waitForLoadState('networkidle');
   await page.evaluate(async () => {
     await document.fonts.ready;
     await Promise.all([...document.images].map((img) => (img.complete ? null : new Promise((r) => ((img.onload = r), (img.onerror = r))))));
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
   });
-  await page.waitForLoadState('networkidle');
 }
 
 async function shot(page: Page, name: string): Promise<void> {

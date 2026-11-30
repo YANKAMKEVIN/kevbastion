@@ -16,7 +16,13 @@ export default defineConfig({
   // Captures de référence (e2e/visual.spec.ts) : mêmes fichiers en local et en CI (Linux), sans suffixe de plateforme.
   snapshotPathTemplate: 'e2e/captures/{arg}-{projectName}{ext}',
   expect: { toHaveScreenshot: { animations: 'disabled', caret: 'hide', maxDiffPixelRatio: 0.01 } },
-  use: { baseURL: `http://localhost:${PORT}`, trace: 'off', screenshot: 'only-on-failure' },
+  use: {
+    baseURL: `http://localhost:${PORT}`,
+    trace: 'off',
+    screenshot: 'only-on-failure',
+    // Rendu du texte identique d'une machine à l'autre (captures de référence) : pas d'ajustement des glyphes à la grille.
+    launchOptions: { args: ['--font-render-hinting=none'] },
+  },
   webServer: { command: `npx vite preview --port ${PORT} --strictPort`, url: `http://localhost:${PORT}`, reuseExistingServer: false, timeout: 60_000 },
   projects: [
     { name: 'bureau', use: { ...devices['Desktop Chrome'], viewport: { width: 1280, height: 720 } } },
