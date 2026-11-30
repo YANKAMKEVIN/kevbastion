@@ -11,12 +11,12 @@ import { pickTile, type Pt } from '../render/iso';
 import { overlayOpen } from '../ui/focus';
 import { Hud } from '../ui/hud';
 import { animateEvents } from './animate';
-import { fitBoard } from './framing';
+import { fitBoard, sizeBoard } from './framing';
+import { syncHud } from './hudsync';
 import { computeHighlights, type Mode } from './highlights';
-import { objectiveText } from './info';
 import { handleHover, handleKey, handleTap, type InputTarget, type Selection } from './input';
-import { canvasResolution, FrameLoop } from './loop';
-import { previewSkill } from './preview';
+import { FrameLoop } from './loop';
+import { PauseGate } from './pause';
 
 export interface BattleHost {
   speed(): number;
@@ -47,8 +47,7 @@ export class BattleController implements InputTarget {
   private endArmed = false;
   private resizeObs: ResizeObserver;
   /** Menu de pause ouvert : l'IA et le rejeu attendent avant leur action suivante. */
-  private resumeGate: Promise<void> | null = null;
-  private resumeNow: () => void = () => undefined;
+  private pause = new PauseGate();
 
   constructor(private root: HTMLElement, readonly state: BattleState, readonly mission: MissionDef, private host: BattleHost) {
     this.opening = cloneBattle(state);
@@ -126,16 +125,7 @@ export class BattleController implements InputTarget {
   };
 
   private resize(refit: boolean): void {
-    const w = this.root.clientWidth;
-    const h = this.root.clientHeight;
-    const res = canvasResolution(w, h, window.devicePixelRatio);
-    this.canvas.width = res.width;
-    this.canvas.height = res.height;
-    this.canvas.style.width = `${w}px`;
-    this.canvas.style.height = `${h}px`;
-    const top = 64;
-    const bottom = (this.root.querySelector('.hud-bottom') as HTMLElement | null)?.offsetHeight ?? 120;
-    this.renderer.camera.view = { left: 0, top, width: w, height: Math.max(120, h - top - bottom) };
+    sizeBoard(this.root, this.canvas, this.renderer);
     if (refit) fitBoard(this.renderer, this.state);
     this.loop?.invalidate();
   }
@@ -161,24 +151,9 @@ export class BattleController implements InputTarget {
 
   /** Recalcule surbrillances et interface selon le mode courant. */
   refresh(): void {
-    const s = this.state;
-    const u = this.unit;
-    const hl = computeHighlights(s, { mode: this.sel.mode, unit: u, skill: this.sel.skill, pending: this.sel.pending });
-    this.renderer.hl = hl;
+    this.renderer.hl = computeHighlights(this.state, { mode: this.sel.mode, unit: this.unit, skill: this.sel.skill, pending: this.sel.pending });
     this.loop?.invalidate();
-    const own = !!u && u.team === 'heros' && !u.isObject;
-    this.hud.showUnit(u ?? null, { own, activeSkill: this.sel.skill, canAct: !!u && own && canAct(s, u) && this.sel.mode !== 'busy' });
-    const turnText = `Tour ${s.turn} / ${s.objective.type === 'survivre' || s.objective.type === 'proteger' ? s.objective.turns : s.turnLimit}`;
-    this.hud.setTop(turnText, objectiveText(s));
-    const ready = livingUnits(s, 'heros').filter((x) => canAct(s, x));
-    this.hud.setRoster(
-      livingUnits(s, 'heros').filter((x) => !x.isObject).map((x) => ({ id: x.id, kind: x.kind, ready: canAct(s, x), hp: x.hp, maxHp: x.maxHp })),
-      this.sel.selected,
-    );
-    this.hud.setEndTurn(s.phase === 'heros' && this.sel.mode !== 'busy' && !s.outcome, ready.length === 0);
-    this.hud.setBusy(this.sel.mode === 'busy');
-    if (this.sel.mode === 'target' && this.sel.pending && this.sel.skill && u) this.hud.showPreview(previewSkill(s, u.id, this.sel.skill, this.sel.pending));
-    else this.hud.showPreview(null);
+    syncHud(this.hud, this.state, this.sel, this.unit);
   }
 
   select(id: string | null): void {
@@ -241,15 +216,11 @@ export class BattleController implements InputTarget {
 
   /** Met en pause (ou relance) l'enchaînement des actions de l'IA et du rejeu ; l'animation en cours se termine. */
   setPaused(on: boolean): void {
-    if (on && !this.resumeGate) this.resumeGate = new Promise((r) => (this.resumeNow = r));
-    else if (!on && this.resumeGate) {
-      this.resumeGate = null;
-      this.resumeNow();
-    }
+    this.pause.set(on);
   }
 
   get paused(): boolean {
-    return this.resumeGate !== null;
+    return this.pause.paused;
   }
 
   /** Relance l'IA si le mode automatique vient d'être activé pendant la phase des héros. */
@@ -317,7 +288,7 @@ export class BattleController implements InputTarget {
     let guard = 0;
     while (!this.state.outcome && !this.destroyed && guard++ < 400) {
       if (this.state.phase === 'heros' && !this.host.autoplay()) break;
-      if (this.resumeGate) await this.resumeGate;
+      await this.pause.wait();
       if (this.destroyed) return;
       const acts = nextAiActions(this.state);
       for (const a of acts) {
@@ -336,7 +307,7 @@ export class BattleController implements InputTarget {
     this.sel.mode = 'busy';
     this.refresh();
     for (let i = 0; i < actions.length && !this.destroyed; i++) {
-      if (this.resumeGate) await this.resumeGate;
+      await this.pause.wait();
       if (this.destroyed) return;
       const r = this.exec(actions[i] as Action);
       if (!r.ok) {
