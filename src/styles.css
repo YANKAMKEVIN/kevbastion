@@ -106,7 +106,7 @@ button:disabled { cursor: default; }
 .hc-skills { display: flex; flex-wrap: wrap; gap: 6px; }
 .hc-skill { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; background: rgba(12, 14, 28, 0.6); padding: 3px 8px; border-radius: 10px; }
 .hc-ups { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
-.up-btn { border: var(--border); background: rgba(12, 14, 28, 0.6); border-radius: 10px; padding: 5px 4px; display: flex; flex-direction: column; align-items: center; font-size: 11px; font-weight: 800; }
+.up-btn { min-height: 44px; border: var(--border); background: rgba(12, 14, 28, 0.6); border-radius: 10px; padding: 5px 4px; display: flex; flex-direction: column; align-items: center; font-size: 11px; font-weight: 800; }
 .up-btn:disabled { opacity: 0.45; }
 .up-cost { color: #9FE8FF; }
 
