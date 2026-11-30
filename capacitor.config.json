@@ -1,0 +1,15 @@
+{
+  "appId": "dev.kevin.kevbastion",
+  "appName": "Rempart",
+  "webDir": "dist",
+  "backgroundColor": "#141a2e",
+  "loggingBehavior": "debug",
+  "android": {
+    "backgroundColor": "#141a2e",
+    "allowMixedContent": false,
+    "captureInput": false
+  },
+  "plugins": {
+    "SystemBars": { "insetsHandling": "disable", "hidden": true }
+  }
+}
