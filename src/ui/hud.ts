@@ -42,6 +42,8 @@ export class Hud {
   private turn: HTMLElement;
   private panel: HTMLElement;
   private actions: HTMLElement;
+  /** Attendre et Annuler le déplacement : à part, pour rester visibles sur les petits écrans. */
+  private minor: HTMLElement;
   private endBtn: HTMLButtonElement;
   private preview: HTMLElement;
   private bannerEl: HTMLElement;
@@ -62,12 +64,13 @@ export class Hud {
     );
     this.panel = h('div', { class: 'hud-unit' });
     this.actions = h('div', { class: 'hud-actions' });
+    this.minor = h('div', { class: 'hud-minor' });
     this.endBtn = h('button', { class: 'btn-end', 'data-testid': 'fin-tour', onclick: () => cb.onEndTurn() });
     this.endBtn.innerHTML = `${icon('fin', 20)}<span>Fin du tour</span>`;
     this.preview = h('div', { class: 'hud-preview hidden' });
     this.bannerEl = h('div', { class: 'banner hidden' });
     this.toastEl = h('div', { class: 'toast hidden' });
-    const bottom = h('footer', { class: 'hud-bottom' }, this.panel, this.actions, this.endBtn);
+    const bottom = h('footer', { class: 'hud-bottom' }, this.panel, this.actions, this.minor, this.endBtn);
     this.root = h('div', { class: 'hud' }, this.top, this.preview, this.bannerEl, this.toastEl, bottom);
     parent.append(this.root);
   }
@@ -107,6 +110,7 @@ export class Hud {
   showUnit(u: Unit | null, opts: { own: boolean; activeSkill: string | null; canAct: boolean }): void {
     clear(this.panel);
     clear(this.actions);
+    clear(this.minor);
     this.panel.classList.toggle('empty', !u);
     if (!u) {
       this.panel.append(h('div', { class: 'hud-hint' }, 'Touchez un héros pour le sélectionner.'));
@@ -154,11 +158,11 @@ export class Hud {
     }
     const wait = h('button', { class: 'skill minor', 'data-testid': 'attendre', disabled: !opts.canAct, onclick: () => this.cb.onWait() });
     wait.innerHTML = `${icon('attendre', 22)}<span class="skill-name">Attendre</span>`;
-    this.actions.append(wait);
+    this.minor.append(wait);
     if (u.moved && !u.acted && u.lastPos) {
       const undo = h('button', { class: 'skill minor', 'data-testid': 'annuler-deplacement', onclick: () => this.cb.onUndo() });
       undo.innerHTML = `${icon('annuler', 22)}<span class="skill-name">Annuler</span>`;
-      this.actions.append(undo);
+      this.minor.append(undo);
     }
   }
 
