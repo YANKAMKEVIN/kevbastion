@@ -17,8 +17,10 @@ import { resultsScreen } from './ui/screens/results';
 import { titleScreen } from './ui/screens/title';
 import { worldMapScreen } from './ui/screens/worldmap';
 import { overlayOpen } from './ui/focus';
-import type { ActionRetour, EtatRetour } from './native/retour';
+import { actionRetour, type ActionRetour, type EtatRetour } from './native/retour';
 import type { JeuNatif } from './native/natif';
+import type { PadHost } from './ui/padnav';
+import { cycleSkill, ensureCursor } from './battle/input';
 
 export type ScreenName = 'titre' | 'carte' | 'camp' | 'combat' | 'resultats' | 'rejeu';
 
@@ -33,7 +35,7 @@ export interface LastBattle {
 }
 
 /** Application : écrans, sauvegarde, cycle de vie des combats. */
-export class App implements AppApi, JeuNatif {
+export class App implements AppApi, JeuNatif, PadHost {
   data: CampaignData;
   selectedMission = 'm1';
   screen: ScreenName = 'titre';
@@ -71,6 +73,30 @@ export class App implements AppApi, JeuNatif {
     // Même effet qu'Échap : la fenêtre du dessus se ferme, le dialogue passe, le combat annule ou met en pause.
     const cible = document.activeElement instanceof HTMLElement ? document.activeElement : document.body;
     cible.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', code: 'Escape', bubbles: true }));
+  }
+
+  /** Manette : le plateau a la main (pas de fenêtre ouverte). */
+  boardActive(): boolean {
+    return (this.screen === 'combat' || this.screen === 'rejeu') && !!this.battle && !overlayOpen();
+  }
+
+  menu(): void {
+    this.battle?.menu();
+  }
+
+  cycleSkill(): void {
+    if (this.battle && this.screen === 'combat') cycleSkill(this.battle);
+  }
+
+  /** Manette, bouton A : fait d'abord apparaître le curseur s'il n'est pas là. */
+  padCursor(): boolean {
+    return !!this.battle && this.screen === 'combat' && ensureCursor(this.battle);
+  }
+
+  /** Manette, bouton B hors du plateau : comme le bouton retour d'Android, sans quitter le jeu. */
+  back(): void {
+    const a = actionRetour(this.etatRetour());
+    if (a !== 'quitter') this.retour(a);
   }
 
   /** Appli passée derrière : partie enregistrée, son coupé, et le combat attend en pause au retour. */
