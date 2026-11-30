@@ -5,6 +5,7 @@ import type { Action, BattleState, Pos, Unit } from '../core/types';
 import { audio } from '../audio/sfx';
 import type { BoardRenderer } from '../render/board';
 import type { Pt } from '../render/iso';
+import { initialCursor, stepCursor } from './cursor';
 import { previewArea, type Mode } from './highlights';
 import { keyCommand, keyForBoard, nextReady } from './keys';
 
@@ -14,6 +15,8 @@ export interface Selection {
   selected: string | null;
   skill: string | null;
   pending: Pos | null;
+  /** Curseur du clavier ou de la manette (null : on joue au doigt ou à la souris). */
+  cursor: Pos | null;
 }
 
 /** Ce dont les entrées (doigt, souris, clavier) ont besoin du contrôleur de combat. */
@@ -23,6 +26,8 @@ export interface InputTarget {
   readonly renderer: BoardRenderer;
   readonly unit: Unit | undefined;
   tileAtScreen(p: Pt): Pos | null;
+  /** Déplace la vue pour garder une case à l'écran. */
+  reveal(p: Pos): void;
   invalidate(): void;
   refresh(): void;
   select(id: string | null): void;
@@ -69,19 +74,58 @@ export function handleKey(c: InputTarget, e: KeyboardEvent): void {
       void c.run([{ type: 'wait', unitId: u.id }]);
       break;
     case 'enter':
-      if (c.sel.mode === 'target' && c.sel.pending) c.confirm();
+      e.preventDefault();
+      if (c.sel.cursor) handleTile(c, c.sel.cursor);
+      else if (c.sel.mode === 'target' && c.sel.pending) c.confirm();
       else c.endTurn();
+      break;
+    case 'end':
+      c.endTurn();
+      break;
+    case 'cursor':
+      e.preventDefault();
+      moveCursor(c, cmd.dx, cmd.dy);
       break;
     case 'undo':
       if (u?.moved && !u.acted) void c.run([{ type: 'undoMove', unitId: u.id }]);
       break;
     case 'next': {
       e.preventDefault();
-      const next = nextReady(livingUnits(c.state, 'heros').filter((x) => canAct(c.state, x)), c.sel.selected);
+      const ready = livingUnits(c.state, 'heros').filter((x) => canAct(c.state, x));
+      // Maj+Tab (ou la gâchette gauche de la manette) : héros précédent.
+      const next = nextReady(e.shiftKey ? ready.reverse() : ready, c.sel.selected);
       if (next) c.select(next.id);
       break;
     }
   }
+}
+
+/** Flèches : le curseur apparaît (sur le héros choisi), puis avance d'une case ; la vue le suit. */
+export function moveCursor(c: InputTarget, dx: number, dy: number): void {
+  const cur = c.sel.cursor;
+  const next = cur ? stepCursor(c.state.map, cur, dx, dy) : initialCursor(c.state, c.unit);
+  c.sel.cursor = next;
+  c.reveal(next);
+  c.refresh();
+  hoverTile(c, next);
+}
+
+/** Manette, bouton A sans curseur : le curseur apparaît d'abord (au lieu de finir le tour). */
+export function ensureCursor(c: InputTarget): boolean {
+  if (c.sel.cursor || !accepting(c)) return false;
+  moveCursor(c, 0, 0);
+  return true;
+}
+
+/** Manette, bouton X : compétence suivante du héros choisi, puis retour à la sélection. */
+export function cycleSkill(c: InputTarget): void {
+  const u = c.unit;
+  if (!accepting(c) || !u || u.team !== 'heros' || !canAct(c.state, u)) return;
+  const usable = u.skills.filter((id) => (u.cooldowns[id] ?? 0) === 0);
+  const i = c.sel.mode === 'target' && c.sel.skill ? usable.indexOf(c.sel.skill) : -1;
+  const next = usable[i + 1];
+  if (next) c.chooseSkill(next);
+  else c.cancelTarget();
 }
 
 /** Toucher ou clic sur le plateau. */
@@ -90,6 +134,12 @@ export function handleTap(c: InputTarget, p: Pt): void {
   if (!accepting(c)) return;
   const t = c.tileAtScreen(p);
   if (!t) return c.select(null);
+  handleTile(c, t);
+}
+
+/** Action sur une case (toucher, clic, ou Entrée sur la case du curseur). */
+export function handleTile(c: InputTarget, t: Pos): void {
+  if (!accepting(c)) return;
   const s = c.state;
   const sel = c.sel;
   const occupant = unitAt(s.units, t);
@@ -124,7 +174,11 @@ export function handleTap(c: InputTarget, p: Pt): void {
 
 /** Survol à la souris : chemin de déplacement et zone d'effet prévisualisés. */
 export function handleHover(c: InputTarget, p: Pt | null): void {
-  const t = p ? c.tileAtScreen(p) : null;
+  hoverTile(c, p ? c.tileAtScreen(p) : null);
+}
+
+/** Case survolée (souris) ou sous le curseur (clavier) : chemin et zone d'effet prévisualisés. */
+export function hoverTile(c: InputTarget, t: Pos | null): void {
   const hl = c.renderer.hl;
   const sel = c.sel;
   c.invalidate();
