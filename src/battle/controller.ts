@@ -10,6 +10,8 @@ import { BoardRenderer, emptyHighlights } from '../render/board';
 import { pickTile, toWorld, type Pt } from '../render/iso';
 import { overlayOpen } from '../ui/focus';
 import { Hud } from '../ui/hud';
+import { firstGestureDone } from '../core/guide';
+import { Guidance } from './guidance';
 import { animateEvents } from './animate';
 import { fitBoard, sizeBoard } from './framing';
 import { syncHud } from './hudsync';
@@ -29,6 +31,8 @@ export interface BattleHost {
   onMenu(): void;
   /** Mode « Revoir le combat » : actions à rejouer, sans entrée joueur ni sauvegarde. */
   replay?: readonly Action[];
+  /** Premier combat : la main fantôme guide le premier geste ; appelé une fois ce geste fait. */
+  guide?: { onDone(): void };
 }
 
 /** Orchestration d'un combat : entrées joueur, IA, animations, interface, journal des actions. */
@@ -49,6 +53,8 @@ export class BattleController implements InputTarget {
   private resizeObs: ResizeObserver;
   /** Menu de pause ouvert : l'IA et le rejeu attendent avant leur action suivante. */
   private pause = new PauseGate();
+  /** Main fantôme du premier geste (null : pas de guidage dans ce combat). */
+  private guide: Guidance | null = null;
 
   constructor(private root: HTMLElement, readonly state: BattleState, readonly mission: MissionDef, private host: BattleHost) {
     this.opening = cloneBattle(state);
@@ -106,6 +112,11 @@ export class BattleController implements InputTarget {
   }
 
   start(): void {
+    if (this.host.guide && !this.host.replay && !firstGestureDone(this.state)) {
+      const host = this.host.guide;
+      this.guide = new Guidance(this.root, () => host.onDone());
+      this.guide.update(this.state, this.sel, this.renderer);
+    }
     this.hud.banner(`Tour ${this.state.turn}`, this.state.phase === 'heros' ? 'Phase des héros' : 'Phase de la Rouille');
     if (this.host.replay) void this.runReplay(this.host.replay);
     else if (this.state.phase === 'rouille' || this.host.autoplay()) void this.runAi();
@@ -119,6 +130,7 @@ export class BattleController implements InputTarget {
     window.removeEventListener('keydown', this.onKey);
     this.resizeObs.disconnect();
     this.hud.destroy();
+    this.guide?.destroy();
     this.canvas.remove();
   }
 
@@ -140,6 +152,7 @@ export class BattleController implements InputTarget {
     const dpr = this.canvas.width / Math.max(1, this.canvas.clientWidth);
     this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     this.renderer.draw(this.ctx, this.canvas.clientWidth, this.canvas.clientHeight, dt);
+    this.guide?.place(this.renderer);
   }
 
   tileAtScreen(p: Pt): Pos | null {
@@ -174,6 +187,7 @@ export class BattleController implements InputTarget {
     if (this.sel.mode !== 'busy' && this.state.phase === 'heros' && !this.host.replay) this.renderer.hl.cursor = this.sel.cursor;
     this.loop?.invalidate();
     syncHud(this.hud, this.state, this.sel, this.unit);
+    this.guide?.update(this.state, this.sel, this.renderer);
   }
 
   select(id: string | null): void {

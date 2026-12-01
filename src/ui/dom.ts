@@ -21,5 +21,6 @@ export function clear(el: HTMLElement): void {
 }
 
 export function stars(n: number, max = 3): string {
-  return Array.from({ length: max }, (_, i) => `<span class="star ${i < n ? 'on' : ''}">★</span>`).join('');
+  // Étoile gagnée pleine, étoile à gagner en creux : la forme dit la même chose que la couleur.
+  return Array.from({ length: max }, (_, i) => `<span class="star ${i < n ? 'on' : ''}">${i < n ? '★' : '☆'}</span>`).join('');
 }
