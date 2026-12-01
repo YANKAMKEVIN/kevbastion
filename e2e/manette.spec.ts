@@ -44,15 +44,12 @@ async function choose(page: Page, id: string): Promise<void> {
 async function battleByPad(page: Page): Promise<void> {
   await plugPad(page);
   await freshStart(page);
+  // « Jouer » lance directement la mission 1 ; B passe le dialogue et le combat commence.
   await choose(page, 'nouvelle-partie');
-  await expect(page.getByTestId('lancer')).toBeVisible();
-  await choose(page, 'lancer');
   await expect(page.getByTestId('dialogue')).toBeVisible();
-  // B passe le dialogue ; le tutoriel a le focus sur son bouton, A le ferme.
   await press(page, 'b');
-  await expect(page.getByTestId('tuto-ok')).toBeFocused();
-  await press(page, 'a');
-  await expect(page.getByTestId('tuto-ok')).toHaveCount(0);
+  await expect(page.getByTestId('dialogue')).toHaveCount(0);
+  await expect.poll(() => page.evaluate(() => (window as unknown as { __KEV__: { app: { battle: { mode: string } | null } } }).__KEV__.app.battle?.mode)).toBe('idle');
 }
 
 test.describe('manette', () => {
@@ -156,7 +153,8 @@ test.describe('manette', () => {
   test('B remonte les écrans comme le bouton retour : campement → carte → titre, et ne quitte jamais', async ({ page }) => {
     await plugPad(page);
     await freshStart(page);
-    await choose(page, 'nouvelle-partie');
+    // Un nouveau joueur va droit au combat : la carte s'ouvre ici par le crochet de test.
+    await kev(page, '(k) => k.app.go("carte")');
     await choose(page, 'escouade');
     await expect.poll(() => kev<string>(page, '(k) => k.screen()')).toBe('camp');
     await press(page, 'b');

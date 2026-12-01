@@ -1,3 +1,4 @@
+import { RULE } from './palette';
 import { tileAt } from '../core/grid';
 import type { BattleState, Pos, PropKind, Unit } from '../core/types';
 import type { Biome } from '../data/missions';
@@ -211,10 +212,10 @@ export class BoardRenderer {
     }
     if (this.hl.zone.some((z) => z.x === p.x && z.y === p.y))
       fill(`rgba(242,181,68,${0.25 + pulse * 0.25})`, '#FFD27A', 0.9, 3);
-    if (this.hl.move.has(key)) fill('rgba(46,170,160,0.34)', 'rgba(140,240,226,0.85)');
-    if (this.hl.range.has(key)) fill('rgba(184,64,47,0.22)', 'rgba(255,138,107,0.55)', 0.92, 1.5);
-    if (this.hl.targetable.has(key)) fill(`rgba(255,110,80,${0.3 + pulse * 0.2})`, '#FF8A6B', 0.8, 3);
-    if (this.hl.area.has(key)) fill(`rgba(255,210,122,${0.35 + pulse * 0.2})`, '#FFE3A3', 0.92, 3);
+    if (this.hl.move.has(key)) fill(RULE.moveFill, RULE.moveStroke);
+    if (this.hl.range.has(key)) fill(RULE.rangeFill, RULE.rangeStroke, 0.92, 1.5);
+    if (this.hl.targetable.has(key)) fill(`rgba(255,110,80,${0.3 + pulse * 0.2})`, RULE.targetStroke, 0.8, 3);
+    if (this.hl.area.has(key)) fill(`rgba(255,210,122,${0.35 + pulse * 0.2})`, RULE.areaStroke, 0.92, 3);
     if (this.hl.hover && this.hl.hover.x === p.x && this.hl.hover.y === p.y) {
       ctx.strokeStyle = '#FFF6DA';
       ctx.lineWidth = 3;

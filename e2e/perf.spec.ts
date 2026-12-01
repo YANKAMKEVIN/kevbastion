@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { writeFileSync } from 'node:fs';
-import { freshStart, kev } from './helpers';
+import { firstBattle, kev } from './helpers';
 
 interface Perf {
   draws: number;
@@ -19,11 +19,7 @@ test('mesure du rendu pendant un combat animé', async ({ page, browserName }, i
   test.skip(browserName !== 'chromium', 'Mesures via le protocole Chromium');
   const mobile = info.project.name === 'mobile';
   const cdp = await page.context().newCDPSession(page);
-  await freshStart(page);
-  await page.getByTestId('nouvelle-partie').click();
-  await page.getByTestId('lancer').click();
-  await page.getByTestId('passer').click();
-  await page.getByTestId('tuto-ok').click();
+  await firstBattle(page);
   if (mobile) await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
   await cdp.send('Performance.enable');
   const heap = async () => {

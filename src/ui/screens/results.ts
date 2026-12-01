@@ -1,11 +1,20 @@
 import type { BattleReport } from '../../core/progression';
+import type { Praise } from '../../core/praise';
 import { HEROES } from '../../data/units';
 import type { MissionDef } from '../../data/missions';
 import { audio } from '../../audio/sfx';
 import { assetUrl, portraitPath } from '../../render/assets';
 import { h, stars } from '../dom';
 
-export function resultsScreen(root: HTMLElement, mission: MissionDef, r: BattleReport, onContinue: () => void, onRetry: () => void, onReview?: () => void): void {
+/**
+ * Bilan d'un combat. Victoire : titre qui varie, étoiles, phrase sur la performance, butin, héros,
+ * puis la prochaine récompense en dernier ; chaque élément arrive 300 ms après le précédent (`--i`).
+ * Défaite : courte, elle dit pourquoi et « Réessayer » est le bouton principal.
+ * Les boutons sont là tout de suite : la célébration ne bloque jamais la main.
+ */
+export function resultsScreen(root: HTMLElement, mission: MissionDef, r: BattleReport, p: Praise, onContinue: () => void, onRetry: () => void, onReview?: () => void): void {
+  let i = 0;
+  const step = (): string => `--i:${i++}`;
   const xpRows = r.xp.map((x) =>
     h(
       'div',
@@ -17,27 +26,25 @@ export function resultsScreen(root: HTMLElement, mission: MissionDef, r: BattleR
     ),
   );
   if (r.xp.some((x) => x.to > x.from)) window.setTimeout(() => audio.play('niveau'), 900);
-  root.append(
+  const card = h(
+    'div',
+    { class: 'res-card' },
+    h('div', { class: 'res-kicker res-in', style: step() }, `Mission ${mission.index} · ${mission.name}`),
+    h('h1', { class: 'res-in', style: step(), 'data-testid': 'titre-bilan' }, p.title),
+    r.victory ? h('div', { class: 'res-stars res-in', style: step(), role: 'img', 'aria-label': `${r.stars} étoile${r.stars > 1 ? 's' : ''} sur 3`, html: stars(r.stars) }) : null,
+    h('p', { class: 'res-line res-in', style: step(), 'data-testid': 'phrase-bilan' }, p.line),
+    h('div', { class: 'res-loot res-in', style: step() }, `◆ +${r.eclats} éclats`, r.firstClear ? h('span', { class: 'res-first' }, 'Première victoire !') : null),
+    r.victory ? h('div', { class: 'res-heroes res-in', style: step() }, ...xpRows) : null,
+    h('p', { class: `res-next res-in ${r.unlocked ? 'unlock' : ''}`, style: step(), 'data-testid': 'recompense' }, p.next),
     h(
-      'section',
-      { class: `screen results ${r.victory ? 'win' : 'lose'}`, 'data-testid': 'resultats' },
-      h(
-        'div',
-        { class: 'res-card' },
-        h('div', { class: 'res-kicker' }, `Mission ${mission.index} · ${mission.name}`),
-        h('h1', {}, r.victory ? 'Victoire' : 'Défaite'),
-        r.victory ? h('div', { class: 'res-stars', html: stars(r.stars) }) : h('p', { class: 'res-tip' }, 'Les héros gardent la moitié de l’expérience gagnée. Renforcez-vous au campement et réessayez.'),
-        h('div', { class: 'res-loot' }, `◆ +${r.eclats} éclats`, r.firstClear ? h('span', { class: 'res-first' }, 'Première victoire !') : null),
-        r.unlocked ? h('div', { class: 'res-unlock' }, `${HEROES[r.unlocked].name} rejoint la Compagnie !`) : null,
-        h('div', { class: 'res-heroes' }, ...xpRows),
-        h(
-          'div',
-          { class: 'res-btns' },
-          h('button', { class: 'btn ghost', 'data-testid': 'rejouer', onclick: onRetry }, r.victory ? 'Rejouer' : 'Réessayer'),
-          onReview ? h('button', { class: 'btn ghost', 'data-testid': 'revoir', onclick: onReview }, 'Revoir le combat') : null,
-          h('button', { class: 'btn primary', 'data-testid': 'continuer-resultats', onclick: onContinue }, 'Continuer'),
-        ),
-      ),
+      'div',
+      { class: 'res-btns' },
+      h('button', { class: `btn ${r.victory ? 'ghost' : 'primary'}`, 'data-testid': 'rejouer', onclick: onRetry }, r.victory ? 'Rejouer' : 'Réessayer'),
+      onReview ? h('button', { class: 'btn ghost', 'data-testid': 'revoir', onclick: onReview }, 'Revoir le combat') : null,
+      h('button', { class: `btn ${r.victory ? 'primary' : 'ghost'}`, 'data-testid': 'continuer-resultats', onclick: onContinue }, 'Continuer'),
     ),
   );
+  root.append(h('section', { class: `screen results ${r.victory ? 'win' : 'lose'}`, 'data-testid': 'resultats' }, card));
+  // Défaite : le doigt (ou le clavier) est déjà sur « Réessayer ».
+  if (!r.victory) card.querySelector<HTMLButtonElement>('[data-testid="rejouer"]')?.focus({ preventScroll: true });
 }

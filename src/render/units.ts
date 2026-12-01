@@ -1,6 +1,7 @@
 import type { StatusKind, Unit } from '../core/types';
 import { getImage, unitImagePath } from './assets';
 import { TILE_H, TILE_W } from './iso';
+import { FOE_DASH, NO_DASH, RULE } from './palette';
 
 export interface UnitVisual {
   id: string;
@@ -69,7 +70,7 @@ export function drawUnit(
   ctx.save();
   ctx.globalAlpha = v.alpha;
   // Anneau d'équipe au sol.
-  const ring = u.team === 'heros' ? '#F2B544' : '#B04BFF';
+  const ring = u.team === 'heros' ? RULE.ringHero : RULE.ringFoe;
   ctx.fillStyle = 'rgba(8,10,20,0.42)';
   ctx.beginPath();
   ctx.ellipse(v.x, v.y, TILE_W * 0.3, TILE_H * 0.3, 0, 0, Math.PI * 2);
@@ -78,9 +79,12 @@ export function drawUnit(
     ctx.strokeStyle = ring;
     ctx.globalAlpha = v.alpha * (done ? 0.35 : 0.9);
     ctx.lineWidth = selected ? 5 : 3;
+    // La couleur ne suffit pas : l'anneau de la Rouille est en tirets.
+    ctx.setLineDash((u.team === 'heros' ? NO_DASH : FOE_DASH) as number[]);
     ctx.beginPath();
     ctx.ellipse(v.x, v.y, TILE_W * (selected ? 0.36 + Math.sin(time / 160) * 0.02 : 0.32), TILE_H * (selected ? 0.36 : 0.32), 0, 0, Math.PI * 2);
     ctx.stroke();
+    ctx.setLineDash(NO_DASH as number[]);
     ctx.globalAlpha = v.alpha;
   }
   const footY = v.y + 10 - v.lift + hover;
@@ -127,7 +131,7 @@ function drawBars(ctx: CanvasRenderingContext2D, u: Unit, x: number, y: number):
   ctx.beginPath();
   ctx.roundRect(x - w / 2 - 3, y - 3, w + 6, h + 6, 6);
   ctx.fill();
-  ctx.fillStyle = u.team === 'heros' ? (ratio > 0.35 ? '#7CD66B' : '#FF7A59') : '#C266FF';
+  ctx.fillStyle = u.team === 'heros' ? (ratio > 0.35 ? RULE.hpHero : RULE.hpLow) : RULE.hpFoe;
   ctx.beginPath();
   ctx.roundRect(x - w / 2, y, Math.max(2, w * ratio), h, 4);
   ctx.fill();

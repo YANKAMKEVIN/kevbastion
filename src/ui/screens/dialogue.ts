@@ -60,6 +60,7 @@ export function playDialogue(root: HTMLElement, lines: DialogueLine[], title?: s
   });
 }
 
+/** Conseils de la Compagnie (menu de pause) : les règles en une ligne chacune, et les touches sur ordinateur. */
 export function tutorial(root: HTMLElement): Promise<void> {
   return new Promise((resolve) => {
     const tips: [string, string][] = [
@@ -74,14 +75,14 @@ export function tutorial(root: HTMLElement): Promise<void> {
     if (navigator.maxTouchPoints === 0)
       tips.push(['Clavier', 'Flèches pour le curseur et Entrée pour agir sur sa case, 1 à 3 compétences, Espace attendre, F finir le tour, Tab héros suivant, Z annuler le déplacement, Échap annuler ou ouvrir le menu.']);
     let release = (): void => undefined;
-    const ok = h('button', { class: 'btn primary', 'data-testid': 'tuto-ok', onclick: () => (release(), wrap.remove(), resolve()) }, 'À l’assaut !');
+    const ok = h('button', { class: 'btn primary', 'data-testid': 'tuto-ok', onclick: () => (release(), wrap.remove(), resolve()) }, 'Compris');
     const wrap = h(
       'div',
       { class: 'modal-wrap' },
       h(
         'div',
-        { class: 'modal tuto', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Bienvenue dans la Compagnie' },
-        h('h2', {}, 'Bienvenue dans la Compagnie'),
+        { class: 'modal tuto', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Conseils de la Compagnie' },
+        h('h2', {}, 'Conseils de la Compagnie'),
         h('ol', { class: 'tuto-list' }, ...tips.map(([t, d]) => h('li', {}, h('b', {}, t), d))),
         h('div', { class: 'modal-btns' }, ok),
       ),

@@ -11,10 +11,13 @@ test('parcours complet de la campagne par le bot', async ({ page }, info) => {
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(String(e)));
   await freshStart(page);
-  await page.getByTestId('nouvelle-partie').click();
   await kev(page, '(k) => k.setAutoplay(true, 14)');
+  // « Jouer » lance directement la mission 1, puis le bilan mène à la carte.
+  await page.getByTestId('nouvelle-partie').click();
+  await expect(page.getByTestId('resultats')).toBeVisible({ timeout: 240_000 });
+  await page.getByTestId('continuer-resultats').click();
   for (let i = 1; i <= 10; i++) {
-    let won = false;
+    let won = await kev<boolean>(page, `(k) => !!k.data().missions.m${i}?.completed`);
     for (let attempt = 0; attempt < 3 && !won; attempt++) {
       await page.getByTestId(`mission-m${i}`).click();
       await page.getByTestId('lancer').click();

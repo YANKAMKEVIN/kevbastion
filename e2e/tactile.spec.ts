@@ -1,13 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { freshStart, idle, kev, tap } from './helpers';
-
-async function firstBattle(page: Page): Promise<void> {
-  await freshStart(page);
-  await page.getByTestId('nouvelle-partie').click();
-  await page.getByTestId('lancer').click();
-  await page.getByTestId('passer').click();
-  await page.getByTestId('tuto-ok').click();
-}
+import { firstBattle, idle, kev, tap } from './helpers';
 
 const brunePos = (page: Page) => kev<{ x: number; y: number }>(page, '(k) => k.state().units.find((u) => u.id === "brune").pos');
 

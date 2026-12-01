@@ -5,6 +5,7 @@ import { applyBattleResult, newCampaign, squadFor, type CampaignData } from './c
 import { loadCampaign, saveCampaign, type KeyValueStore } from './core/save';
 import type { BattleReport } from './core/progression';
 import { fingerprint } from './core/replay';
+import { praise, type Praise } from './core/praise';
 import type { Action, BattleState } from './core/types';
 import { getMission, type MissionDef } from './data/missions';
 import type { AppApi } from './ui/api';
@@ -47,6 +48,8 @@ export class App implements AppApi, JeuNatif, PadHost {
   lastBattle: LastBattle | null = null;
   /** Le dernier rejeu a-t-il reproduit exactement le combat ? (null : pas encore de rejeu terminé) */
   replayMatched: boolean | null = null;
+  /** Titre, phrase et récompense du dernier bilan (gardés pour y revenir après « Revoir le combat »). */
+  private lastPraise: Praise | null = null;
 
   constructor(private root: HTMLElement, private store: KeyValueStore) {
     const r = loadCampaign(store);
@@ -132,13 +135,15 @@ export class App implements AppApi, JeuNatif, PadHost {
     }
   }
 
+  /** Nouvelle partie : la mission 1 démarre aussitôt (elle sert de tutoriel), sans passer par la carte. */
   newGame(): void {
-    const settings = this.data.settings;
+    const { settings, seenTutorial } = this.data;
     this.data = newCampaign();
     this.data.settings = settings;
+    this.data.seenTutorial = seenTutorial;
     this.save();
     this.selectedMission = 'm1';
-    this.go('carte');
+    void this.startMission(getMission('m1'));
   }
 
   openOptions(onClose?: () => void): void {
@@ -198,17 +203,17 @@ export class App implements AppApi, JeuNatif, PadHost {
       },
       onEnd: (st) => this.finishBattle(st, m),
       onMenu: () => this.battleMenu(m),
+      // Premier combat : la main fantôme montre le premier geste, puis ne revient plus.
+      guide: this.data.seenTutorial || this.autoplay ? undefined : { onDone: () => this.guideDone() },
     });
     this.battle = ctrl;
-    if (intro && !this.autoplay) {
-      await playDialogue(wrap, m.intro, `Mission ${m.index} — ${m.name}`);
-      if (!this.data.seenTutorial) {
-        await tutorial(wrap);
-        this.data.seenTutorial = true;
-        this.save();
-      }
-    }
+    if (intro && !this.autoplay) await playDialogue(wrap, m.intro, `Mission ${m.index} — ${m.name}`);
     if (this.battle === ctrl) ctrl.start();
+  }
+
+  private guideDone(): void {
+    this.data.seenTutorial = true;
+    this.save();
   }
 
   /** Menu de pause : la Rouille (ou le rejeu) attend vraiment que le joueur reprenne. */
@@ -219,6 +224,7 @@ export class App implements AppApi, JeuNatif, PadHost {
     modal(this.root, 'Pause', h('p', {}, `Mission ${m.index} · ${m.name}`), [
       { label: 'Reprendre', cls: 'primary', testid: 'reprendre-combat', fn: resume },
       { label: 'Options', cls: 'ghost', fn: () => this.openOptions(resume) },
+      { label: 'Conseils', cls: 'ghost', testid: 'conseils', fn: () => void tutorial(this.root).then(resume) },
       { label: 'Recommencer', cls: 'ghost', fn: () => void this.startMission(m) },
       {
         label: 'Quitter le combat',
@@ -237,6 +243,7 @@ export class App implements AppApi, JeuNatif, PadHost {
     const report = applyBattleResult(this.data, state, m);
     const ctrl = this.battle;
     this.lastBattle = ctrl ? { mission: m, report, opening: cloneBattle(ctrl.opening), actions: [...ctrl.journal], final: fingerprint(state) } : null;
+    this.lastPraise = praise(state, m, report, this.data.stats.victories);
     this.save();
     this.showResults(m, report);
   }
@@ -249,6 +256,7 @@ export class App implements AppApi, JeuNatif, PadHost {
       this.root,
       m,
       report,
+      this.lastPraise ?? { victory: report.victory, title: report.victory ? 'Victoire' : 'Défaite', line: '', next: '' },
       async () => {
         if (report.victory && !this.autoplay) await playDialogue(this.root, m.outro, 'Épilogue');
         this.go('carte');

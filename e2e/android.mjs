@@ -1,9 +1,9 @@
 /**
  * Parcours complet de l'appli Android de Rempart sur un vrai Android (émulateur de la CI ou
  * téléphone branché en USB) : installation, démarrage, polices embarquées, pont natif, options,
- * nouvelle partie, carte, campement, mission 1 (dialogue, tutoriel), Brune touchée puis déplacée
+ * « Jouer » qui lance la mission 1 (dialogue, main fantôme), Brune touchée puis déplacée
  * au doigt sur le plateau, bouton retour (options, campement, carte, dialogue, combat, pause,
- * titre), arrière-plan (partie enregistrée, pause au retour), paysage, cadence d'images, sortie.
+ * titre), arrière-plan (partie enregistrée, pause au retour), paysage, cadence d'images, carte, campement, sortie.
  *
  * Lancer : npm run mobile:test -- [chemin/vers/app.apk]
  * (APK de debug par défaut : il autorise l'inspection de la WebView par adb)
@@ -81,22 +81,11 @@ try {
   await toucherVers(page, 'text=Options', 'options au toucher', () => !!document.querySelector('.modal-wrap'));
   await retourVers(page, 'retour sur les options : elles se ferment (on reste au titre)', auCalme, 'titre');
 
-  // Nouvelle partie : la carte de l'archipel ; le retour ramène au titre.
-  await toucherVers(page, T('nouvelle-partie'), 'nouvelle partie : carte', auCalme, 'carte');
-  await retourVers(page, 'retour sur la carte : titre', auCalme, 'titre');
-  await toucherVers(page, T('nouvelle-partie'), 'de nouveau sur la carte', () => window.__KEV__.screen() === 'carte' || !!document.querySelector('[data-testid="confirmer-modal"]'));
-  if (await page.evaluate(() => !!document.querySelector('[data-testid="confirmer-modal"]'))) await toucherVers(page, T('confirmer-modal'), 'nouvelle partie confirmée', auCalme, 'carte');
-  await shot('2-carte');
-
-  // Campement (escouade) ; le retour ramène à la carte.
-  await toucherVers(page, T('escouade'), 'campement au toucher', auCalme, 'camp');
-  await retourVers(page, 'retour au campement : carte', auCalme, 'carte');
-
-  // Mission 1 : dialogue d'introduction (le retour le passe), puis le tutoriel, fermé au doigt.
-  await toucherVers(page, T('lancer'), 'mission 1 : dialogue d’introduction', () => window.__KEV__.screen() === 'combat' && !!document.querySelector('.dialogue'));
+  // « Jouer » (nouvelle partie) : la mission 1 démarre aussitôt sur son dialogue ; le retour le passe et le combat commence.
+  await toucherVers(page, T('nouvelle-partie'), '« Jouer » au doigt : dialogue de la mission 1', () => window.__KEV__.screen() === 'combat' && !!document.querySelector('.dialogue'));
   await shot('3-dialogue');
-  await retourVers(page, 'retour sur le dialogue : il passe au tutoriel', () => !!document.querySelector('[data-testid="tuto-ok"]'));
-  await toucherVers(page, T('tuto-ok'), 'tutoriel fermé au doigt : le combat commence', auCalme, 'combat');
+  await retourVers(page, 'retour sur le dialogue : il passe, le combat commence', auCalme, 'combat');
+  check(await page.evaluate(() => !!document.querySelector('[data-testid="guide"]')), 'main fantôme du premier geste affichée');
   await sleep(1500);
 
   // Brune touchée puis déplacée au doigt.
@@ -141,14 +130,17 @@ try {
   const land = await page.evaluate(() => {
     const inside = (el) => { const b = el?.getBoundingClientRect(); return !!b && b.width > 0 && b.left >= -1 && b.right <= innerWidth + 1 && b.top >= -1 && b.bottom <= innerHeight + 1; };
     const btns = [...document.querySelectorAll('.modal .modal-btns button')];
-    return { w: innerWidth, h: innerHeight, landscape: innerWidth > innerHeight, overflow: document.documentElement.scrollWidth > innerWidth + 1, menu: btns.length === 4 && btns.every(inside) };
+    return { w: innerWidth, h: innerHeight, landscape: innerWidth > innerHeight, overflow: document.documentElement.scrollWidth > innerWidth + 1, menu: btns.length === 5 && btns.every(inside) };
   });
   check(land.landscape && !land.overflow && land.menu, `paysage : menu de pause entier à l'écran (${JSON.stringify(land)})`);
   await shot('6-paysage');
   await rotate(page, 0);
 
-  // « Quitter le combat » au doigt : la carte ; retour : le titre ; retour : l'appli se ferme.
+  // « Quitter le combat » au doigt : la carte de l'archipel ; campement et retour ; puis le titre ; retour : l'appli se ferme.
   await toucherVers(page, T('quitter'), '« Quitter le combat » au doigt : la carte', auCalme, 'carte');
+  await shot('7-carte');
+  await toucherVers(page, T('escouade'), 'campement au toucher', auCalme, 'camp');
+  await retourVers(page, 'retour au campement : carte', auCalme, 'carte');
   await retourVers(page, 'retour sur la carte : titre', auCalme, 'titre');
   await sleep(800);
   await back();
