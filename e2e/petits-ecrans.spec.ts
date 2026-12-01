@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { freshStart, idle, kev } from './helpers';
+import { firstBattle, idle, kev } from './helpers';
 
 /**
  * Barre d'actions du combat sur petits téléphones. Avant : la barre défilait sans le montrer ;
@@ -16,11 +16,7 @@ test.describe('barre d’actions sur petits écrans', () => {
   for (const [w, h] of SIZES) {
     test(`${w}×${h} : compétences, Attendre, Annuler et Fin du tour visibles, sans défiler, ≥ 44 px`, async ({ page }) => {
       await page.setViewportSize({ width: w, height: h });
-      await freshStart(page);
-      await page.getByTestId('nouvelle-partie').tap();
-      await page.getByTestId('lancer').tap();
-      await page.getByTestId('passer').tap();
-      await page.getByTestId('tuto-ok').tap();
+      await firstBattle(page, { touch: true });
       await page.getByTestId('roster-isko').tap();
       // Un déplacement fait apparaître « Annuler » : la barre est alors la plus chargée.
       await kev(page, `(k) => { const b = k.app.battle; const u = b.unit;

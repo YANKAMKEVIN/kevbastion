@@ -1,20 +1,14 @@
 import { expect, test, type Page } from '@playwright/test';
-import { freshStart, idle, kev, tap } from './helpers';
+import { firstBattle, freshStart, idle, kev, tap } from './helpers';
 
 const turnPhase = (page: Page) => kev<string>(page, '(k) => `${k.state().turn}:${k.state().phase}`');
 const focused = (page: Page) => page.evaluate(() => (document.activeElement as HTMLElement | null)?.dataset.testid ?? document.activeElement?.textContent ?? null);
 
 async function intro(page: Page): Promise<void> {
   await freshStart(page);
+  // « Jouer » lance directement la mission 1 : son dialogue d'introduction s'ouvre.
   await page.getByTestId('nouvelle-partie').click();
-  await page.getByTestId('lancer').click();
   await expect(page.getByTestId('dialogue')).toBeVisible();
-}
-
-async function firstBattle(page: Page): Promise<void> {
-  await intro(page);
-  await page.getByTestId('passer').click();
-  await page.getByTestId('tuto-ok').click();
 }
 
 test.describe('clavier et fenêtres', () => {
@@ -31,7 +25,7 @@ test.describe('clavier et fenêtres', () => {
     expect(await kev<number>(page, '(k) => k.app.battle.journal.length')).toBe(0);
   });
 
-  test('dialogue : Entrée avance, Échap passe ; tutoriel : focus sur le bouton, Entrée ferme', async ({ page }) => {
+  test('dialogue : Entrée avance, Échap passe sans ouvrir la pause ; conseils : focus sur le bouton, Entrée ferme', async ({ page }) => {
     await intro(page);
     const text = () => page.locator('.dlg-text').textContent();
     const first = await text();
@@ -39,11 +33,20 @@ test.describe('clavier et fenêtres', () => {
     await expect.poll(text).not.toBe(first);
     await page.keyboard.press('Escape');
     await expect(page.getByTestId('dialogue')).toHaveCount(0);
+    // Le combat commence tout de suite (plus de tutoriel en mur de texte) ; l'Échap du dialogue n'atteint pas le plateau.
+    await expect(page.locator('.modal-wrap')).toHaveCount(0);
+    await expect(page.getByTestId('guide')).toBeVisible();
+    // Les conseils restent à portée dans le menu de pause.
+    await page.keyboard.press('Escape');
+    await expect(page.locator('.modal h2')).toHaveText('Pause');
+    await page.getByTestId('conseils').focus();
+    await page.keyboard.press('Enter');
     await expect(page.getByTestId('tuto-ok')).toBeFocused();
-    // Sur ordinateur, le tutoriel liste aussi les raccourcis clavier.
+    // Sur ordinateur, les conseils listent aussi les raccourcis clavier.
     await expect(page.locator('.tuto-list')).toContainText('Clavier');
     await page.keyboard.press('Enter');
     await expect(page.getByTestId('tuto-ok')).toHaveCount(0);
+    expect(await kev<boolean>(page, '(k) => k.app.battle.paused')).toBe(false);
     expect(await turnPhase(page)).toBe('1:heros');
   });
 

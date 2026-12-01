@@ -15,11 +15,11 @@ const selected = (page: Page) => kev<string | null>(page, '(k) => k.app.battle.s
 async function firstBattle(page: Page): Promise<void> {
   await freshStart(page);
   await page.getByTestId('nouvelle-partie').click();
-  await page.getByTestId('lancer').click();
+  await expect(page.getByTestId('dialogue')).toBeVisible();
+  // Échap passe le dialogue d'introduction : le combat commence.
   await page.keyboard.press('Escape');
-  await expect(page.getByTestId('tuto-ok')).toBeFocused();
-  await page.keyboard.press('Enter');
-  await expect(page.getByTestId('tuto-ok')).toHaveCount(0);
+  await expect(page.getByTestId('dialogue')).toHaveCount(0);
+  await idle(page);
   // Animations accélérées (comme le parcours du bot), mais c'est bien le clavier qui joue.
   await page.evaluate(() => ((window as unknown as { __KEV__: { app: { testSpeed: number } } }).__KEV__.app.testSpeed = 6));
 }

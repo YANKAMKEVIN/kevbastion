@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { freshStart, kev, tap } from './helpers';
+import { freshStart, idle, kev, openMap, settled, tap } from './helpers';
 
 /**
  * Contrôles visibles dont la zone de toucher fait moins de 44 × 44 px.
@@ -35,8 +35,6 @@ test.describe('cibles tactiles de 44 px', () => {
     await expect(page.locator('.modal h2')).toHaveText('Options');
     expect(await smallTargets(page)).toEqual([]);
     await page.getByTestId('fermer-options').tap();
-    await page.getByTestId('nouvelle-partie').tap();
-    await expect(page.getByTestId('lancer')).toBeVisible();
     // Toutes les missions débloquées : chaque pastille de la carte doit se toucher facilement.
     await page.evaluate(() => {
       const k = (window as unknown as { __KEV__: { data(): { missions: Record<string, unknown> }; app: { go(s: string): void } } }).__KEV__;
@@ -53,10 +51,10 @@ test.describe('cibles tactiles de 44 px', () => {
   test('combat : HUD, liste des héros, aperçu et menu de pause', async ({ page }) => {
     await freshStart(page);
     await page.getByTestId('nouvelle-partie').tap();
-    await page.getByTestId('lancer').tap();
+    await expect(page.getByTestId('dialogue')).toBeVisible();
     expect(await smallTargets(page)).toEqual([]);
     await page.getByTestId('passer').tap();
-    await page.getByTestId('tuto-ok').tap();
+    await idle(page);
     expect(await smallTargets(page)).toEqual([]);
     // Un ennemi au contact de Brune : compétence choisie, l'aperçu (Retour / Confirmer) s'affiche.
     await kev(page, '(k) => { const s = k.state(); s.units.find((u) => u.team === "rouille").pos = { x: 3, y: 6 }; k.app.battle.renderer.setBattle(s, "foret"); k.app.battle.refresh(); }');
@@ -75,16 +73,24 @@ test.describe('téléphone couché', () => {
   test.skip(({ isMobile }) => !isMobile, 'Cibles au doigt (mobile)');
   test.use({ viewport: { width: 863, height: 393 } });
 
-  test('boutons d’action visibles sans défiler et cibles de 44 px (carte, tutoriel, combat)', async ({ page }) => {
+  test('boutons d’action visibles sans défiler et cibles de 44 px (titre, carte, conseils, combat)', async ({ page }) => {
     await freshStart(page);
+    await settled(page);
     expect(await smallTargets(page)).toEqual([]);
-    await page.getByTestId('nouvelle-partie').tap();
+    // Le gros bouton de l'accueil reste entier à l'écran, téléphone couché aussi.
+    await expect(page.getByTestId('nouvelle-partie')).toBeInViewport({ ratio: 1 });
+    await openMap(page);
     // Avant : « Lancer la mission » était sous le bas du panneau, il fallait le faire défiler pour le trouver.
     await expect(page.getByTestId('lancer')).toBeInViewport({ ratio: 1 });
     expect(await smallTargets(page)).toEqual([]);
     await page.getByTestId('lancer').tap();
     await page.getByTestId('passer').tap();
-    // Le tutoriel est plus haut que l'écran : son bouton reste collé en bas, visible.
+    await idle(page);
+    expect(await smallTargets(page)).toEqual([]);
+    // Les conseils (menu de pause) sont plus hauts que l'écran : leur bouton reste collé en bas, visible.
+    await page.getByTestId('menu').tap();
+    await page.getByTestId('conseils').tap();
+    await settled(page);
     await expect(page.getByTestId('tuto-ok')).toBeInViewport({ ratio: 1 });
     await page.getByTestId('tuto-ok').tap();
     expect(await smallTargets(page)).toEqual([]);

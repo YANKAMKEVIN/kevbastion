@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { freshStart, kev, tap } from './helpers';
+import { firstBattle, freshStart, kev, openMap, tap } from './helpers';
 
 test.describe('Rempart', () => {
   test('écran titre sans erreur console', async ({ page }) => {
@@ -20,12 +20,7 @@ test.describe('Rempart', () => {
   });
 
   test('premier combat joué à la main (toucher, déplacer, attaquer, finir le tour)', async ({ page }) => {
-    await freshStart(page);
-    await page.getByTestId('nouvelle-partie').click();
-    await page.getByTestId('lancer').click();
-    await expect(page.getByTestId('dialogue')).toBeVisible();
-    await page.getByTestId('passer').click();
-    await page.getByTestId('tuto-ok').click();
+    await firstBattle(page);
     // Sélection de Brune (2,6) puis déplacement vers (4,6).
     await tap(page, 2, 6);
     await expect(page.locator('.unit-name')).toContainText('Brune');
@@ -42,11 +37,7 @@ test.describe('Rempart', () => {
   });
 
   test('attaque avec prévisualisation et confirmation', async ({ page }) => {
-    await freshStart(page);
-    await page.getByTestId('nouvelle-partie').click();
-    await page.getByTestId('lancer').click();
-    await page.getByTestId('passer').click();
-    await page.getByTestId('tuto-ok').click();
+    await firstBattle(page);
     // On rapproche un ennemi pour tester l'attaque (état de test contrôlé).
     await kev(page, '(k) => { const s = k.state(); s.units.find((u) => u.team === "rouille").pos = { x: 3, y: 6 }; k.app.battle.renderer.setBattle(s, "foret"); k.app.battle.refresh(); }');
     await tap(page, 2, 6);
@@ -60,11 +51,7 @@ test.describe('Rempart', () => {
   });
 
   test('la partie est sauvegardée et le combat reprend après rechargement', async ({ page }) => {
-    await freshStart(page);
-    await page.getByTestId('nouvelle-partie').click();
-    await page.getByTestId('lancer').click();
-    await page.getByTestId('passer').click();
-    await page.getByTestId('tuto-ok').click();
+    await firstBattle(page);
     await page.getByTestId('fin-tour').click();
     await page.getByTestId('fin-tour').click();
     await expect.poll(() => kev<number>(page, '(k) => k.state().turn'), { timeout: 30_000 }).toBe(2);
@@ -82,7 +69,8 @@ test.describe('Rempart', () => {
       k.app.data.eclats = 200;
       k.app.save();
     });
-    await page.getByTestId('nouvelle-partie').click();
+    // Un nouveau joueur va droit au combat : la carte s'ouvre ici par le crochet de test.
+    await openMap(page);
     await page.evaluate(() => {
       const k = (window as unknown as { __KEV__: { app: { data: { eclats: number }; save(): void } } }).__KEV__;
       k.app.data.eclats = 200;
