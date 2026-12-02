@@ -183,7 +183,10 @@ canvas.board { position: absolute; inset: 0; display: block; touch-action: none;
 
 /* Dialogues */
 .dialogue { position: absolute; inset: 0; z-index: 20; display: flex; flex-direction: column; justify-content: flex-end; padding: 16px 16px calc(20px + var(--safe-b)); background: linear-gradient(0deg, rgba(12, 14, 28, 0.92), rgba(12, 14, 28, 0.35) 55%, rgba(12, 14, 28, 0.15)); cursor: pointer; }
-.dlg-title { position: absolute; top: calc(24px + var(--safe-t)); left: 0; right: 0; text-align: center; font-family: var(--title); font-weight: 900; font-size: clamp(20px, 4vw, 30px); color: var(--or2); text-shadow: 0 3px 8px #000; padding: 0 70px; }
+/* Le titre se pose juste au-dessus de la bulle (et non en haut, où il chevauchait le HUD du combat). */
+.dlg-title { max-width: 900px; width: 100%; margin: 0 auto 12px; text-align: center; font-family: var(--title); font-weight: 900; font-size: clamp(20px, 4vw, 30px); color: var(--or2); text-shadow: 0 3px 8px #000; padding: 0 70px; }
+/* Pendant un dialogue, le HUD du combat (tour, objectif, boutons, consigne) est masqué : rien ne se superpose. */
+body:has(.dialogue) .hud { visibility: hidden; }
 .dlg-skip { position: absolute; top: calc(16px + var(--safe-t)); right: 16px; }
 .dlg-row { display: flex; align-items: flex-end; gap: 14px; max-width: 900px; width: 100%; margin: 0 auto; }
 .dlg-portrait { width: clamp(96px, 22vw, 180px); aspect-ratio: 1; border-radius: 18px; object-fit: cover; border: 3px solid var(--or); box-shadow: var(--shadow); flex: none; }
