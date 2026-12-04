@@ -1,0 +1,17 @@
+/* Fenêtres (pause, options, confirmations, conseils) : une tenture de lin pendue à sa hampe, sur un voile brun. */
+.modal-wrap { position: absolute; inset: 0; z-index: 40; display: grid; place-items: center; background: rgba(42, 38, 32, 0.78); padding: 16px; }
+.modal { width: min(460px, 100%); max-height: 90vh; overflow: auto; border-top: 10px solid var(--brun); padding: 22px 20px 20px; outline: 2px dashed rgba(54, 80, 63, 0.75); outline-offset: -9px; box-shadow: inset 0 6px 0 var(--vert-fonce), 0 22px 50px rgba(0, 0, 0, 0.6); animation: rise 0.2s ease-out; }
+.modal h2 { margin: 6px 0 10px; font-family: var(--title); font-weight: 700; font-size: 36px; line-height: 1; color: var(--brun); }
+.modal h2::first-letter { color: var(--rouille-fonce); }
+.modal p { margin: 0 0 4px; line-height: 1.45; }
+.modal-btns { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+.modal-btns .btn { flex: 1 1 116px; }
+.options { display: flex; flex-direction: column; gap: 10px; }
+.opt { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-weight: 800; padding-bottom: 8px; border-bottom: 1.5px dashed rgba(42, 38, 32, 0.35); }
+.opt input[type='range'] { width: 50%; min-height: 48px; margin: 0; accent-color: var(--rouille-fonce); }
+.opt select { background: var(--lin2); color: var(--brun); border: 2px solid var(--brun); border-radius: 0; padding: 6px 8px; min-height: 48px; font: inherit; font-weight: 800; }
+.opt-note { font-size: 12.5px; color: var(--encre2); margin: 0; }
+.options > .btn { align-self: flex-start; }
+.tuto-list { padding-left: 22px; margin: 0; display: grid; gap: 10px; line-height: 1.4; }
+.tuto-list b { display: block; color: var(--rouille-fonce); font-weight: 900; }
+.tuto-list li::marker { font-family: var(--title); font-weight: 700; font-size: 19px; color: var(--vert-fonce); }

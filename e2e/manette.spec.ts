@@ -44,7 +44,7 @@ async function choose(page: Page, id: string): Promise<void> {
 async function battleByPad(page: Page): Promise<void> {
   await plugPad(page);
   await freshStart(page);
-  // « Jouer » lance directement la mission 1 ; B passe le dialogue et le combat commence.
+  // « Tenir le rempart » lance directement la mission 1 ; B passe le dialogue et le combat commence.
   await choose(page, 'nouvelle-partie');
   await expect(page.getByTestId('dialogue')).toBeVisible();
   await press(page, 'b');

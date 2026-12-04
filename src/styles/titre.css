@@ -1,0 +1,45 @@
+/*
+ * Accueil : l'illustration reste entière derrière ; le menu est une tenture de lin pendue à sa hampe.
+ * La grande oriflamme est centrée à 75,5 % de la hauteur (sous le pouce) : le bas de la tenture est donc
+ * placé depuis le bas de l'écran, et ce qui se trouve sous l'oriflamme a une hauteur fixe (`--sous`).
+ */
+.title-screen { background: var(--bg) center / cover no-repeat, var(--brun); }
+.title-veil { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(42, 38, 32, 0) 45%, rgba(42, 38, 32, 0.6)); }
+.tenture { --sous: 88px; position: absolute; left: 50%; bottom: calc(24.5% - 28px - var(--sous)); width: min(366px, calc(100% - 56px)); translate: -50% 0; animation: rise 0.8s ease-out both; }
+.tenture-hampe { position: relative; z-index: 1; height: 10px; margin: 0 -12px; border-radius: 5px; background: linear-gradient(180deg, #5A4A38, var(--brun) 70%); box-shadow: 0 4px 8px rgba(0, 0, 0, 0.5); }
+.tenture-hampe::before, .tenture-hampe::after { content: ''; position: absolute; top: -4px; width: 18px; height: 18px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #D98A5C, var(--rouille) 45%, #5E2A14); }
+.tenture-hampe::before { left: -8px; }
+.tenture-hampe::after { right: -8px; }
+.tenture-toile { position: relative; overflow: visible; margin-top: -3px; padding: 20px 16px 16px; border-top: 9px solid var(--vert-fonce); outline: 2px dashed rgba(54, 80, 63, 0.75); outline-offset: -8px; box-shadow: 0 20px 44px rgba(0, 0, 0, 0.55); }
+/* Un pli de lumière traverse lentement l'étoffe (elle ondule sans que rien ne bouge sous le doigt). */
+.tenture-toile::before { content: ''; position: absolute; inset: 0 auto 0 0; width: 46%; background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.2) 45%, rgba(42, 38, 32, 0.07) 60%, transparent); pointer-events: none; animation: pli 8s ease-in-out infinite alternate; }
+@keyframes pli { from { transform: translateX(-30%); } to { transform: translateX(150%); } }
+/* Franges du bas, qui se balancent. */
+.tenture-toile::after { content: ''; position: absolute; left: 0; right: 0; top: 100%; height: 14px; background: repeating-linear-gradient(90deg, var(--lin) 0 3px, transparent 3px 6px); -webkit-mask: linear-gradient(180deg, #000 55%, transparent); mask: linear-gradient(180deg, #000 55%, transparent); transform-origin: 50% 0; animation: franges 4s ease-in-out infinite alternate; }
+@keyframes franges { from { transform: skewX(-9deg); } to { transform: skewX(9deg); } }
+.title-head { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 0 14px; padding: 0 4px 12px; margin-bottom: 14px; border-bottom: 6px double var(--vert-fonce); }
+.title-ecu { grid-row: span 2; }
+.logo { margin: 0; font-family: var(--title); font-weight: 800; font-size: clamp(50px, 16vw, 66px); line-height: 0.92; color: var(--brun); text-shadow: 0 1px 0 rgba(255, 255, 255, 0.55); }
+.logo::first-letter { color: var(--rouille-fonce); }
+.tagline { margin: 2px 0 0; font-weight: 900; font-size: 12px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--vert-fonce); }
+.title-meta { grid-column: 1 / -1; margin: 10px 0 0; padding-top: 8px; border-top: 1.5px dashed rgba(42, 38, 32, 0.45); font-weight: 900; font-size: 14px; }
+.title-main { display: flex; }
+.btn.title-go { flex: 1; height: 56px; min-width: min(240px, 100%); text-align: left; animation: go-in 0.42s 0.25s cubic-bezier(0.3, 1.5, 0.5, 1) both; }
+@keyframes go-in { from { opacity: 0; scale: 0.7; } to { opacity: 1; scale: 1; } }
+.title-more { display: flex; gap: 8px; margin-top: 12px; }
+.title-more .btn { flex: 1 1 0; min-width: 0; height: 49px; min-height: 49px; font-size: 13.5px; }
+.title-foot { position: absolute; bottom: calc(8px + var(--safe-b)); left: 0; right: 0; text-align: center; font-size: 12px; font-weight: 700; color: var(--lin); text-shadow: 0 1px 3px #000; }
+@media (max-height: 640px) { .title-foot { display: none; } }
+/* Grand écran : la tenture prend un peu d'ampleur. */
+@media (min-width: 900px) and (min-height: 600px) {
+  .tenture { width: 430px; }
+  .logo { font-size: 80px; }
+  .tagline { font-size: 14px; }
+}
+/* Téléphone couché : la tenture s'élargit, le titre à gauche, les bannières à droite. */
+@media (max-height: 520px) and (orientation: landscape) {
+  .tenture { bottom: auto; top: 50%; width: min(720px, calc(100% - 64px)); translate: -50% -50%; }
+  .tenture-toile { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 22px; padding: 20px 20px 18px; }
+  .title-head { margin: 0; padding: 0 18px 0 0; border-bottom: 0; border-right: 6px double var(--vert-fonce); align-self: stretch; align-content: center; }
+  .title-foot { display: none; }
+}

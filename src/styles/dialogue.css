@@ -1,0 +1,15 @@
+/* Dialogues : la réplique est brodée sur une bande de lin, sous le portrait encadré. */
+.dialogue { position: absolute; inset: 0; z-index: 20; display: flex; flex-direction: column; justify-content: flex-end; padding: 16px 16px calc(20px + var(--safe-b)); background: linear-gradient(0deg, rgba(42, 38, 32, 0.92), rgba(42, 38, 32, 0.35) 55%, rgba(42, 38, 32, 0.12)); cursor: pointer; }
+/* Le titre se pose juste au-dessus de la réplique (et non en haut, où il chevauchait le HUD du combat). */
+.dlg-title { max-width: 900px; width: 100%; margin: 0 auto 12px; text-align: center; font-family: var(--title); font-weight: 700; font-size: clamp(26px, 5vw, 36px); line-height: 1.05; color: var(--lin); text-shadow: 0 2px 0 var(--brun), 0 3px 10px #000; padding: 0 70px; }
+/* Pendant un dialogue, le HUD du combat (tour, objectif, boutons, consigne) est masqué : rien ne se superpose. */
+body:has(.dialogue) .hud { visibility: hidden; }
+.dlg-skip { position: absolute; top: calc(16px + var(--safe-t)); right: 16px; }
+.dlg-row { display: flex; align-items: flex-end; gap: 14px; max-width: 900px; width: 100%; margin: 0 auto; }
+.dlg-portrait { width: clamp(96px, 22vw, 180px); aspect-ratio: 1; object-fit: cover; border: 4px solid var(--brun); outline: 2px dashed var(--lin); outline-offset: -8px; box-shadow: 0 0 0 2px var(--lin), var(--ombre); flex: none; }
+.dlg-box { flex: 1; border-top: 7px solid var(--vert-fonce); outline: 1.5px dashed rgba(42, 38, 32, 0.45); outline-offset: -6px; padding: 12px 18px 14px; box-shadow: var(--ombre); min-height: 110px; }
+.dlg-box.in { animation: rise 0.25s ease-out; }
+.dlg-name { font-family: var(--title); font-weight: 700; color: var(--rouille-fonce); font-size: 23px; line-height: 1.1; }
+.dlg-text { margin: 4px 0 4px; font-size: clamp(15px, 2.4vw, 18px); line-height: 1.5; }
+.dlg-next { font-size: 12px; font-weight: 700; color: var(--encre2); text-align: right; }
+.dialogue.narr .dlg-box { text-align: center; font-style: italic; }

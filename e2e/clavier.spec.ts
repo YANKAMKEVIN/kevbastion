@@ -6,7 +6,7 @@ const focused = (page: Page) => page.evaluate(() => (document.activeElement as H
 
 async function intro(page: Page): Promise<void> {
   await freshStart(page);
-  // « Jouer » lance directement la mission 1 : son dialogue d'introduction s'ouvre.
+  // « Tenir le rempart » lance directement la mission 1 : son dialogue d'introduction s'ouvre.
   await page.getByTestId('nouvelle-partie').click();
   await expect(page.getByTestId('dialogue')).toBeVisible();
 }

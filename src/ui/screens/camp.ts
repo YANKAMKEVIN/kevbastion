@@ -69,7 +69,8 @@ export function campScreen(root: HTMLElement, app: AppApi): void {
               }
             },
           },
-          h('span', { class: 'up-name' }, `${UP[k].name} ${'●'.repeat(rank)}${'○'.repeat(MAX_UPGRADE - rank)}`),
+          // Le nom, puis les rangs sur leur propre ligne : la mise en page ne dépend pas de la largeur des pastilles.
+          h('span', { class: 'up-name' }, `${UP[k].name} `, h('span', { class: 'up-rank' }, `${'●'.repeat(rank)}${'○'.repeat(MAX_UPGRADE - rank)}`)),
           h('span', { class: 'up-cost' }, maxed ? 'max' : `◆ ${cost}`),
         ),
       );

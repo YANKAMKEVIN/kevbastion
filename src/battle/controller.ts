@@ -1,3 +1,4 @@
+import { corrosion } from '../core/corrosion';
 import { nextAiActions } from '../core/ai';
 import { applyAction, canAct, cloneBattle, getUnit, livingUnits, validTargets, type ActionResult } from '../core/battle';
 import { getSkill } from '../core/skills';
@@ -307,6 +308,8 @@ export class BattleController implements InputTarget {
   private onBanner(e: BattleEvent): void {
     if (e.type === 'phase') {
       this.hud.banner(`Tour ${e.turn}`, e.phase === 'heros' ? 'Phase des héros' : 'Phase de la Rouille', e.phase);
+      // La Rouille avance (ou recule) sur le cadre au moment où la bannière annonce la phase.
+      this.hud.setRust(corrosion({ ...this.state, phase: e.phase, turn: e.turn }));
       if (e.phase === 'heros') this.host.onPhaseStart(this.state);
     }
   }

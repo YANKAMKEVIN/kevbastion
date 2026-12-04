@@ -5,7 +5,7 @@ import { freshStart, kev, tileScreen } from './helpers';
 async function winFirstMission(page: Page): Promise<void> {
   await freshStart(page);
   await kev(page, '(k) => k.setAutoplay(true, 14)');
-  // « Jouer » lance directement la mission 1.
+  // « Tenir le rempart » lance directement la mission 1.
   await page.getByTestId('nouvelle-partie').click();
   await expect(page.getByTestId('resultats')).toBeVisible({ timeout: 120_000 });
   await kev(page, '(k) => k.setAutoplay(false)');

@@ -28,7 +28,7 @@ function lowContrast(page: Page): Promise<string[]> {
         if (c.length >= 3 && (c[3] ?? 1) > 0) layers.push([c]);
         if (c.length >= 3 && (c[3] ?? 1) >= 1) break;
       }
-      let bases = [[20, 26, 46]];
+      let bases = [[42, 38, 32]];
       for (const cols of layers.reverse())
         bases = bases.flatMap((b) => cols.map((c) => b.map((v, i) => v * (1 - (c[3] ?? 1)) + (c[i] ?? 0) * (c[3] ?? 1))));
       return bases;
@@ -84,9 +84,9 @@ test.describe('grille top 10', () => {
     // Accueil : un seul bouton d'action, au moins 240 × 52, centré entre 72 et 79 % de la hauteur.
     await expect(page.locator('.title-screen .btn.primary')).toHaveCount(1);
     const go = page.getByTestId('nouvelle-partie');
-    await expect(go).toHaveText('Jouer');
+    await expect(go).toHaveText('Tenir le rempart');
     const box = await go.boundingBox();
-    if (!box) throw new Error('bouton « Jouer » absent');
+    if (!box) throw new Error('oriflamme « Tenir le rempart » absente');
     expect(box.width).toBeGreaterThanOrEqual(240);
     expect(box.height).toBeGreaterThanOrEqual(52);
     const centre = (box.y + box.height / 2) / vh;
@@ -97,7 +97,7 @@ test.describe('grille top 10', () => {
     expect(await lowContrast(page)).toEqual([]);
     expect(await smallTargets(page)).toEqual([]);
 
-    // Touchers jusqu'au plateau jouable : « Jouer », puis « Passer » le dialogue d'introduction.
+    // Touchers jusqu'au plateau jouable : « Tenir le rempart », puis « Passer » le dialogue d'introduction.
     let taps = 0;
     await go.tap();
     taps++;

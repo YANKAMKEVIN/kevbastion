@@ -31,7 +31,7 @@ async function shot(page: Page, name: string): Promise<void> {
 
 async function battle(page: Page): Promise<void> {
   await freshStart(page);
-  // « Jouer » lance directement la mission 1, qui s'ouvre sur son dialogue.
+  // « Tenir le rempart » lance directement la mission 1, qui s'ouvre sur son dialogue.
   await page.getByTestId('nouvelle-partie').click();
   await expect(page.getByTestId('dialogue')).toBeVisible();
 }

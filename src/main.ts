@@ -1,9 +1,7 @@
-import '@fontsource/cinzel/700.css';
-import '@fontsource/cinzel/900.css';
 import '@fontsource/nunito/400.css';
 import '@fontsource/nunito/700.css';
 import '@fontsource/nunito/900.css';
-import './styles.css';
+import './styles/index.css';
 import { App } from './app';
 import { browserStore } from './platform/storage';
 import { preloadCore } from './render/assets';

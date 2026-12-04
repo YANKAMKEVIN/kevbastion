@@ -41,7 +41,7 @@ export async function idle(page: Page): Promise<void> {
 }
 
 /**
- * Nouvelle partie d'un nouveau joueur : « Jouer » lance directement la mission 1 (qui sert de tutoriel),
+ * Nouvelle partie d'un nouveau joueur : « Tenir le rempart » lance directement la mission 1 (qui sert de tutoriel),
  * on passe le dialogue d'introduction et le combat attend le premier geste (main fantôme).
  */
 export async function firstBattle(page: Page, opts: { touch?: boolean } = {}): Promise<void> {

@@ -1,0 +1,38 @@
+/* Bilan : une tenture de lin sur fond de laine (verte à la victoire, brune et rongée à la défaite). */
+.results { display: grid; place-items: center; padding: 16px; }
+.results.lose { background-color: var(--brun); }
+.res-card { position: relative; width: min(560px, 100%); max-height: 100%; overflow: auto; border-top: 10px solid var(--brun); padding: 24px 22px 22px; text-align: center; outline: 2px dashed rgba(54, 80, 63, 0.75); outline-offset: -9px; box-shadow: 0 22px 50px rgba(0, 0, 0, 0.55); animation: rise 0.35s ease-out; }
+/* Les éléments du bilan arrivent en file, un toutes les 300 ms ; la prochaine récompense en dernier. */
+.res-in { animation: res-in 0.4s calc(var(--i, 0) * 0.3s) cubic-bezier(0.3, 1.4, 0.5, 1) both; }
+@keyframes res-in { from { opacity: 0; translate: 0 14px; scale: 0.9; } to { opacity: 1; translate: none; scale: 1; } }
+.res-kicker { font-size: 12px; text-transform: uppercase; letter-spacing: 0.15em; color: var(--vert-fonce); font-weight: 900; }
+.res-card h1 { margin: 4px 0; font-family: var(--title); font-weight: 800; font-size: clamp(42px, 12vw, 68px); line-height: 0.95; color: var(--vert-fonce); }
+.lose .res-card h1 { color: var(--rouille-fonce); }
+.res-stars { font-size: 44px; letter-spacing: 6px; }
+.res-stars .star { display: inline-block; animation: pop 0.45s calc(var(--i, 0) * 0.3s) ease-out both; }
+.res-stars .star:nth-child(2) { animation-delay: calc(var(--i, 0) * 0.3s + 0.15s); }
+.res-stars .star:nth-child(3) { animation-delay: calc(var(--i, 0) * 0.3s + 0.3s); }
+@keyframes pop { from { transform: scale(0); } 70% { transform: scale(1.3); } to { transform: scale(1); } }
+.res-line { margin: 4px 0 8px; font-size: 17px; font-weight: 800; line-height: 1.4; }
+.res-loot { margin: 8px 0; font-weight: 900; display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
+.res-first { color: var(--rouille-fonce); }
+.res-heroes { display: grid; gap: 6px; margin: 12px 0; text-align: left; }
+.res-hero { display: grid; grid-template-columns: 40px 1fr auto auto; align-items: center; gap: 10px; background: var(--lin2); border-left: 4px solid var(--brun); padding: 5px 10px 5px 5px; font-weight: 800; }
+.res-hero img { width: 40px; height: 44px; object-fit: cover; clip-path: var(--ecu); }
+.rh-xp { color: var(--vert-fonce); }
+.rh-up { color: var(--rouille-fonce); animation: pop 0.5s 0.8s both; }
+/* La prochaine récompense : un galon de laine verte brodé de lin. */
+.res-next { margin: 4px 0 16px; padding: 10px 14px; background-color: var(--vert-fonce); background-image: var(--trame-laine); color: var(--lin); font-weight: 900; outline: 1.5px dashed rgba(231, 222, 200, 0.6); outline-offset: -4px; }
+.res-next.unlock { font-size: 18px; }
+.res-btns { display: flex; flex-wrap: wrap; gap: 10px; }
+.res-btns .btn { flex: 1 1 110px; }
+/* Bilan sur petit écran : plus compact, et les boutons restent visibles en bas de la tenture. */
+@media (max-height: 760px) {
+  .res-card { padding: 18px 16px 16px; }
+  .res-card h1 { font-size: clamp(32px, 8vw, 48px); margin: 2px 0; }
+  .res-stars { font-size: 34px; }
+  .res-line { font-size: 15px; margin: 2px 0 4px; }
+  .res-heroes { margin: 6px 0; }
+  .res-next { margin: 2px 0 10px; padding: 8px 12px; }
+  .res-btns { position: sticky; bottom: -16px; margin: 0 -16px -16px; padding: 10px 16px 16px; background-color: var(--lin); box-shadow: 0 -8px 8px var(--lin); }
+}

@@ -118,7 +118,7 @@ function drawToken(ctx: CanvasRenderingContext2D, u: Unit, v: UnitVisual, footY:
   ctx.fill();
   ctx.stroke();
   ctx.fillStyle = v.flash > 0 ? '#FFF' : '#F4E8CF';
-  ctx.font = `900 ${Math.round(size * 0.25)}px Cinzel, serif`;
+  ctx.font = `900 ${Math.round(size * 0.25)}px 'Grenze Gotisch', serif`;
   ctx.textAlign = 'center';
   ctx.fillText(u.kind.slice(0, 1).toUpperCase(), v.x, footY - size * 0.38);
 }
