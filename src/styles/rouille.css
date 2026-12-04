@@ -1,0 +1,15 @@
+/*
+ * La Rouille ronge les bords de l'écran (ui/habillage/rouille.ts). `--rouille` (0 à 1) fait avancer le cadre
+ * vers le centre : uniquement transform et opacity, sur sa propre couche. Rien ne prend les touchers.
+ */
+.rouille-bords { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.rb-avance { position: absolute; inset: 0; opacity: calc(0.55 + 0.45 * var(--rouille, 0)); transform: scale(calc(1.1 - 0.1 * var(--rouille, 0))); transition: transform 1.4s cubic-bezier(0.3, 0.1, 0.2, 1), opacity 1.4s ease; will-change: transform, opacity; }
+.rouille-bords svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.rouille-bords .rb-couche { display: none; }
+@media (orientation: landscape) {
+  .rouille-bords .rb-debout { display: none; }
+  .rouille-bords .rb-couche { display: block; }
+}
+/* Au repos, elle gagne et se retire d'un souffle. */
+@keyframes ronge { from { transform: scale(1.02); opacity: 0.86; } to { transform: scale(1); opacity: 1; } }
+.rouille-bords.respire { animation: ronge 7s ease-in-out infinite alternate; }

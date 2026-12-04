@@ -1,0 +1,33 @@
+/* Carte du monde : la carte peinte dans son cadre cousu, les missions en écus, la mission choisie sur sa bannière. */
+.map-screen { display: flex; flex-direction: column; }
+.map-layout { flex: 1; display: flex; gap: 16px; padding: 16px 16px calc(16px + var(--safe-b)); min-height: 0; }
+.map-wrap { flex: 1; display: grid; place-items: center; min-width: 0; min-height: 0; }
+.map-canvas { position: relative; width: min(100%, calc((100vh - 130px) * 16 / 9)); aspect-ratio: 16 / 9; border: 6px solid var(--lin); outline: 2px dashed var(--brun); outline-offset: -5px; box-shadow: 0 14px 34px rgba(0, 0, 0, 0.5); background: var(--vert); }
+.map-img { width: 100%; height: 100%; object-fit: cover; display: block; }
+/* Repère : un écu brodé (le bouton reste un rectangle, la forme est portée par ::after et le numéro). */
+.marker { position: absolute; width: 44px; height: 50px; padding: 0; border: 0; background: none; translate: -50% -50%; transition: scale 0.15s; }
+.marker::after { content: ''; position: absolute; inset: 0; clip-path: var(--ecu); background: var(--brun); }
+.mk-num { position: absolute; inset: 3px; z-index: 1; display: grid; place-items: center; padding-bottom: 5px; clip-path: var(--ecu); background-color: var(--lin); background-image: var(--trame-lin); color: var(--brun); font-family: var(--title); font-weight: 800; font-size: 21px; line-height: 1; }
+/* Mission ouverte : l'écu flotte (le bouton, lui, ne bouge pas : seule sa broderie se soulève). */
+.marker.open:not(.done)::after, .marker.open:not(.done) .mk-num { animation: flotte-ecu 1.8s ease-in-out infinite; }
+.marker.locked::after { background: var(--encre2); }
+.marker.locked .mk-num { background-color: #A39A85; color: var(--brun); }
+.marker.done .mk-num { background-color: var(--vert-fonce); background-image: var(--trame-laine); color: var(--lin); }
+.marker.current { scale: 1.22; z-index: 2; }
+.marker.current::after { background: var(--rouille); }
+.mk-stars { position: absolute; left: 50%; top: 100%; translate: -50% 0; margin-top: 1px; font-size: 11px; color: var(--lin); text-shadow: 0 1px 2px #000, 0 0 3px #000; white-space: nowrap; }
+@keyframes flotte-ecu { 0%, 100% { transform: none; } 50% { transform: translateY(-4px); } }
+/* Bannière héraldique de la mission. */
+.mission-panel { width: 340px; flex: none; position: relative; border-top: 8px solid var(--brun); padding: 0 16px 16px; box-shadow: var(--ombre); display: flex; flex-direction: column; gap: 8px; overflow: auto; }
+.mp-chef { display: flex; align-items: center; gap: 12px; margin: 0 -16px 2px; padding: 10px 16px 12px; background-color: var(--vert-fonce); background-image: var(--trame-laine); color: var(--lin); border-bottom: 2px dashed rgba(231, 222, 200, 0.7); box-shadow: 0 3px 0 var(--brun); }
+.mission-panel[data-biome='forge'] .mp-chef { background-color: var(--rouille-fonce); }
+.mission-panel[data-biome='citadelle'] .mp-chef { background-color: var(--brun); }
+.mp-titres { min-width: 0; }
+.mp-biome { font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.12em; font-weight: 900; }
+.mp-name { margin: 2px 0 0; font-family: var(--title); font-weight: 700; font-size: 28px; line-height: 1; }
+.mp-stars { font-size: 18px; letter-spacing: 3px; }
+.mp-pitch { margin: 0 0 4px; line-height: 1.45; }
+.mp-facts { list-style: none; margin: 0; padding: 8px 0 0; display: grid; gap: 6px; font-size: 14px; border-top: 1.5px dashed rgba(42, 38, 32, 0.45); }
+.mp-unlock { color: var(--rouille-fonce); font-weight: 900; }
+.mp-btns { margin-top: auto; display: flex; gap: 10px; padding-top: 10px; }
+.mp-btns .btn { flex: 1; }

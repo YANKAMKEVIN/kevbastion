@@ -5,6 +5,7 @@ import type { MissionDef } from '../../data/missions';
 import { audio } from '../../audio/sfx';
 import { assetUrl, portraitPath } from '../../render/assets';
 import { h, stars } from '../dom';
+import { RustFrame } from '../habillage/rouille';
 
 /**
  * Bilan d'un combat. Victoire : titre qui varie, étoiles, phrase sur la performance, butin, héros,
@@ -44,7 +45,11 @@ export function resultsScreen(root: HTMLElement, mission: MissionDef, r: BattleR
       h('button', { class: `btn ${r.victory ? 'primary' : 'ghost'}`, 'data-testid': 'continuer-resultats', onclick: onContinue }, 'Continuer'),
     ),
   );
-  root.append(h('section', { class: `screen results ${r.victory ? 'win' : 'lose'}`, 'data-testid': 'resultats' }, card));
+  const screen = h('section', { class: `screen results ${r.victory ? 'win' : 'lose'}`, 'data-testid': 'resultats' });
+  // Défaite : la Rouille a gagné tout le cadre.
+  if (!r.victory) new RustFrame(screen, 1);
+  screen.append(card);
+  root.append(screen);
   // Défaite : le doigt (ou le clavier) est déjà sur « Réessayer ».
   if (!r.victory) card.querySelector<HTMLButtonElement>('[data-testid="rejouer"]')?.focus({ preventScroll: true });
 }

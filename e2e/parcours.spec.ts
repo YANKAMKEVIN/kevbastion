@@ -12,7 +12,7 @@ test('parcours complet de la campagne par le bot', async ({ page }, info) => {
   page.on('pageerror', (e) => errors.push(String(e)));
   await freshStart(page);
   await kev(page, '(k) => k.setAutoplay(true, 14)');
-  // « Jouer » lance directement la mission 1, puis le bilan mène à la carte.
+  // « Tenir le rempart » lance directement la mission 1, puis le bilan mène à la carte.
   await page.getByTestId('nouvelle-partie').click();
   await expect(page.getByTestId('resultats')).toBeVisible({ timeout: 240_000 });
   await page.getByTestId('continuer-resultats').click();

@@ -1,4 +1,5 @@
 import { canAct, livingUnits } from '../core/battle';
+import { corrosion } from '../core/corrosion';
 import type { BattleState, Unit } from '../core/types';
 import type { Hud } from '../ui/hud';
 import { objectiveText } from './info';
@@ -12,6 +13,7 @@ export function syncHud(hud: Hud, s: BattleState, sel: Selection, u: Unit | unde
   hud.showUnit(u ?? null, { own, activeSkill: sel.skill, canAct: !!u && own && canAct(s, u) && !busy });
   const turnText = `Tour ${s.turn} / ${s.objective.type === 'survivre' || s.objective.type === 'proteger' ? s.objective.turns : s.turnLimit}`;
   hud.setTop(turnText, objectiveText(s));
+  hud.setRust(corrosion(s));
   const heroes = livingUnits(s, 'heros');
   const ready = heroes.filter((x) => canAct(s, x));
   hud.setRoster(

@@ -3,6 +3,7 @@ import type { StatusKind, Unit } from '../core/types';
 import { ENEMIES, HEROES } from '../data/units';
 import { assetUrl, portraitPath } from '../render/assets';
 import { clear, h } from './dom';
+import { RustFrame } from './habillage/rouille';
 import { icon } from './icons';
 
 export interface HudCallbacks {
@@ -49,6 +50,7 @@ export class Hud {
   private bannerEl: HTMLElement;
   private toastEl: HTMLElement;
   private roster: HTMLElement;
+  private rust: RustFrame;
   speedBtn: HTMLButtonElement;
 
   constructor(parent: HTMLElement, private cb: HudCallbacks) {
@@ -59,7 +61,8 @@ export class Hud {
     this.top = h(
       'header',
       { class: 'hud-top' },
-      h('div', { class: 'hud-top-info' }, this.turn, this.objective, this.roster),
+      // Bannière de mission : le tour et l'objectif, brodés sur une étoffe pendue en haut de l'écran.
+      h('div', { class: 'hud-top-info' }, h('div', { class: 'hud-banniere' }, this.turn, this.objective), this.roster),
       h('div', { class: 'hud-top-btns' }, this.speedBtn, h('button', { class: 'btn-icon', 'aria-label': 'Menu', 'data-testid': 'menu', onclick: () => cb.onMenu(), html: icon('menu', 22) })),
     );
     this.panel = h('div', { class: 'hud-unit' });
@@ -71,7 +74,11 @@ export class Hud {
     this.bannerEl = h('div', { class: 'banner hidden' });
     this.toastEl = h('div', { class: 'toast hidden' });
     const bottom = h('footer', { class: 'hud-bottom' }, this.panel, this.actions, this.minor, this.endBtn);
-    this.root = h('div', { class: 'hud' }, this.top, this.preview, this.bannerEl, this.toastEl, bottom);
+    this.root = h('div', { class: 'hud' });
+    // La Rouille ronge les bords de l'écran, sous les commandes (elle ne gêne ni la lecture ni les touchers).
+    // En combat elle ne bouge que lorsqu'elle avance : pas de boucle au repos par-dessus le plateau.
+    this.rust = new RustFrame(this.root);
+    this.root.append(this.top, this.preview, this.bannerEl, this.toastEl, bottom);
     parent.append(this.root);
   }
 
@@ -95,6 +102,11 @@ export class Hud {
       b.append(img, h('span', { class: 'roster-hp', style: `width:${Math.round((u.hp / u.maxHp) * 100)}%` }));
       this.roster.append(b);
     }
+  }
+
+  /** Avancée de la Rouille sur le cadre (0 à 1, voir core/corrosion.ts). */
+  setRust(level: number): void {
+    this.rust.setLevel(level);
   }
 
   setSpeed(speed: number): void {

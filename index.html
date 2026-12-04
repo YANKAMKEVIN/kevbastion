@@ -3,22 +3,23 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
-    <meta name="theme-color" content="#141A2E" />
+    <meta name="theme-color" content="#2A2620" />
     <meta name="description" content="Rempart — jeu original de tactique au tour par tour. Menez la Compagnie de la Lanterne et rallumez les phares de Verdaille." />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
     <link rel="manifest" href="./manifest.webmanifest" />
     <title>Rempart — Les Phares de Verdaille</title>
     <style>
-      html, body { margin: 0; height: 100%; background: #141A2E; }
-      #loader { position: fixed; inset: 0; display: grid; place-content: center; gap: 18px; background: radial-gradient(circle at 50% 40%, #3A2547, #141A2E 70%); color: #F4E8CF; font: 700 18px system-ui, sans-serif; text-align: center; z-index: 50; }
-      #loader .t { font: 900 34px Georgia, serif; letter-spacing: .08em; color: #F2B544; }
-      #loader .bar { width: min(70vw, 320px); height: 8px; border-radius: 8px; background: #0B0E1A; overflow: hidden; border: 1px solid #F2B54455; }
-      #load-bar { height: 100%; width: 0; background: linear-gradient(90deg, #B8402F, #F2B544); transition: width .2s; }
+      html, body { margin: 0; height: 100%; background: #2A2620; }
+      /* Chargement : un fil rouille se tisse sur le lin (mêmes teintes que le jeu, avant que sa feuille de style n'arrive). */
+      #loader { position: fixed; inset: 0; display: grid; place-content: center; gap: 16px; background: #36503F; color: #E7DEC8; font: 700 16px system-ui, sans-serif; text-align: center; z-index: 50; }
+      #loader .t { font: 700 40px Georgia, serif; color: #E7DEC8; }
+      #loader .bar { width: min(70vw, 320px); height: 10px; background: #E7DEC8; border: 2px solid #2A2620; overflow: hidden; }
+      #load-bar { height: 100%; width: 0; background: repeating-linear-gradient(90deg, #8A3B1C 0 6px, #B4532A 6px 8px); transition: width .2s; }
     </style>
   </head>
   <body>
-    <div id="loader"><div class="t">REMPART</div><div class="bar"><div id="load-bar"></div></div><div>Allumage des lanternes…</div></div>
+    <div id="loader"><div class="t">Rempart</div><div class="bar"><div id="load-bar"></div></div><div>On hisse les bannières…</div></div>
     <div id="app"></div>
     <script type="module" src="/src/main.ts"></script>
   </body>

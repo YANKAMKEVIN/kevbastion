@@ -1,0 +1,13 @@
+/* Habillage « tapisserie et bannières » : un fichier par composant, dans l'ordre de la cascade. */
+@import './lettrage.css';
+@import './etoffes.css';
+@import './bannieres.css';
+@import './rouille.css';
+@import './titre.css';
+@import './carte.css';
+@import './campement.css';
+@import './combat.css';
+@import './dialogue.css';
+@import './fenetres.css';
+@import './bilan.css';
+@import './ecrans.css';

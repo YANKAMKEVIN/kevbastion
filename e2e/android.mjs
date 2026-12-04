@@ -1,7 +1,7 @@
 /**
  * Parcours complet de l'appli Android de Rempart sur un vrai Android (émulateur de la CI ou
  * téléphone branché en USB) : installation, démarrage, polices embarquées, pont natif, options,
- * « Jouer » qui lance la mission 1 (dialogue, main fantôme), Brune touchée puis déplacée
+ * « Tenir le rempart » qui lance la mission 1 (dialogue, main fantôme), Brune touchée puis déplacée
  * au doigt sur le plateau, bouton retour (options, campement, carte, dialogue, combat, pause,
  * titre), arrière-plan (partie enregistrée, pause au retour), paysage, cadence d'images, carte, campement, sortie.
  *
@@ -67,9 +67,9 @@ try {
   await until(page, 'le jeu démarre', () => window.__KEV__?.screen() === 'titre' && !!document.querySelector('[data-testid="nouvelle-partie"]') && !document.getElementById('loader'), 120000);
   check(true, `appli ouverte et écran titre affiché en ${((Date.now() - t0) / 1000).toFixed(1)} s`);
   // Charge les polices depuis les fichiers de l'appli (elles ne sont lues qu'à leur premier usage).
-  await page.evaluate(() => Promise.all(['900 20px Cinzel', '700 20px Nunito'].map((f) => document.fonts.load(f))).then(() => document.fonts.ready)).catch(() => {});
+  await page.evaluate(() => Promise.all(['700 20px "Grenze Gotisch"', '700 20px Nunito'].map((f) => document.fonts.load(f))).then(() => document.fonts.ready)).catch(() => {});
   check(
-    await page.evaluate(() => ['Cinzel', 'Nunito'].every((n) => [...document.fonts].some((f) => f.family.replace(/"/g, '') === n && f.status === 'loaded'))),
+    await page.evaluate(() => ['Grenze Gotisch', 'Nunito'].every((n) => [...document.fonts].some((f) => f.family.replace(/"/g, '') === n && f.status === 'loaded'))),
     'polices embarquées chargées (hors ligne)',
   );
   check(await page.evaluate(() => window.Capacitor?.isNativePlatform() && document.documentElement.classList.contains('natif')), 'pont natif Capacitor actif');
@@ -81,8 +81,8 @@ try {
   await toucherVers(page, 'text=Options', 'options au toucher', () => !!document.querySelector('.modal-wrap'));
   await retourVers(page, 'retour sur les options : elles se ferment (on reste au titre)', auCalme, 'titre');
 
-  // « Jouer » (nouvelle partie) : la mission 1 démarre aussitôt sur son dialogue ; le retour le passe et le combat commence.
-  await toucherVers(page, T('nouvelle-partie'), '« Jouer » au doigt : dialogue de la mission 1', () => window.__KEV__.screen() === 'combat' && !!document.querySelector('.dialogue'));
+  // « Tenir le rempart » (nouvelle partie) : la mission 1 démarre aussitôt sur son dialogue ; le retour le passe et le combat commence.
+  await toucherVers(page, T('nouvelle-partie'), '« Tenir le rempart » au doigt : dialogue de la mission 1', () => window.__KEV__.screen() === 'combat' && !!document.querySelector('.dialogue'));
   await shot('3-dialogue');
   await retourVers(page, 'retour sur le dialogue : il passe, le combat commence', auCalme, 'combat');
   check(await page.evaluate(() => !!document.querySelector('[data-testid="guide"]')), 'main fantôme du premier geste affichée');

@@ -1,11 +1,9 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { CSS, rule, tokenHex } from './support/styles';
 import { RULE } from '../src/render/palette';
 import { contrast, deltaE, hex, simulate, type Deficiency, type Rgb } from './support/vision';
 
-const CSS = readFileSync(new URL('../src/styles.css', import.meta.url), 'utf8');
-const NUIT = hex('#141A2E');
-const PANEL = hex('#2A2242'); // haut du panneau (rgba(42,34,66,.94) sur la nuit, arrondi au plus clair)
 const HERBE = hex('#A2A84A'); // herbe de la forêt dorée, la case la plus claire de la mission 1
 
 /** Couleur CSS (hex ou rgba) composée sur un fond opaque. */
@@ -15,14 +13,7 @@ function solid(c: string, bg: Rgb = HERBE): Rgb {
   return [r, g, b].map((v, i) => Math.round((v as number) * a + (bg[i] as number) * (1 - a))) as Rgb;
 }
 
-/** Règle CSS d'un sélecteur (texte brut). */
-function rule(sel: string): string {
-  const i = CSS.indexOf(`${sel} {`);
-  if (i < 0) throw new Error(`Règle introuvable : ${sel}`);
-  return CSS.slice(i, CSS.indexOf('}', i));
-}
-const hexes = (s: string): Rgb[] => (s.match(/#[0-9A-Fa-f]{6}\b/g) ?? []).map(hex);
-const token = (name: string): Rgb => hex(new RegExp(`--${name}: (#[0-9A-Fa-f]{6})`).exec(CSS)?.[1] ?? '');
+const token = (name: string): Rgb => hex(tokenHex(name));
 
 const CVD: Deficiency[] = ['protanopie', 'deutéranopie', 'tritanopie'];
 
@@ -53,37 +44,49 @@ describe('palette : couleurs qui portent une règle', () => {
 });
 
 describe('palette : texte lisible (4,5:1 au moins)', () => {
-  it('bouton principal : texte brun sur chaque teinte du dégradé or', () => {
-    const r = rule('.btn.primary');
-    const [ink, ...stops] = [hex(/color: (#[0-9A-Fa-f]{6})/.exec(r)?.[1] ?? ''), ...hexes(r.slice(r.indexOf('linear-gradient')))];
-    expect(stops.length).toBeGreaterThanOrEqual(3);
-    for (const s of stops.slice(0, 3)) expect(contrast(ink, s)).toBeGreaterThanOrEqual(4.5);
+  const LIN = token('lin');
+  const BRUN = token('brun');
+
+  it('la palette de la planche est bien celle du jeu (vert tapisserie, rouille, lin, brun noir)', () => {
+    expect([tokenHex('vert'), tokenHex('rouille'), tokenHex('lin'), tokenHex('brun')]).toEqual(['#4E6B5A', '#B4532A', '#E7DEC8', '#2A2620']);
   });
 
-  it('« Fin du tour » : texte clair sur tout le dégradé garance', () => {
-    const r = rule('.btn-end');
-    const ink = hex(/color: (#[0-9A-Fa-f]{6})/.exec(r)?.[1] ?? '');
-    for (const s of [token('garance'), hex('#8E2F22')]) expect(contrast(ink, s)).toBeGreaterThanOrEqual(4.5);
+  it('fil brun, vert foncé et rouille foncé sur le lin et le lin teinté', () => {
+    for (const bg of [LIN, token('lin2')]) for (const ink of ['brun', 'encre2', 'vert-fonce', 'rouille-fonce']) expect(contrast(token(ink), bg), ink).toBeGreaterThanOrEqual(4.5);
   });
 
-  it('texte ivoire et or sur la nuit et les panneaux', () => {
-    for (const bg of [NUIT, PANEL]) {
-      expect(contrast(token('ivoire'), bg)).toBeGreaterThanOrEqual(4.5);
-      expect(contrast(token('or2'), bg)).toBeGreaterThanOrEqual(4.5);
-    }
+  it('fil lin sur la laine verte, la laine rouille et le brun (oriflammes, galons, fanion « Fin du tour »)', () => {
+    for (const bg of ['vert-fonce', 'vert-fil', 'rouille-fonce', 'brun']) expect(contrast(LIN, token(bg)), bg).toBeGreaterThanOrEqual(4.5);
   });
 
-  it('étoile à gagner (ivoire à 72 %) lisible sur le panneau du bilan', () => {
-    const op = Number(/\.star \{ color: rgba\(244, 232, 207, ([\d.]+)\)/.exec(CSS)?.[1]);
-    expect(op).toBeGreaterThan(0);
-    const c = token('ivoire').map((v, i) => v * op + (PANEL[i] as number) * (1 - op)) as Rgb;
-    expect(contrast(c, PANEL)).toBeGreaterThanOrEqual(4.5);
+  it('oriflamme principale, de danger et fanion « Fin du tour » : étoffe foncée, fil lin', () => {
+    expect(rule('.btn.primary')).toMatch(/--etoffe: var\(--vert-fonce\); --fil: var\(--lin\)/);
+    expect(rule('.btn.danger')).toMatch(/--etoffe: var\(--rouille-fonce\); --fil: var\(--lin\)/);
+    expect(rule('.btn-end')).toMatch(/--etoffe: var\(--rouille-fonce\); --fil: var\(--lin\)/);
+    // Oriflamme discrète : lin teinté, fil brun.
+    expect(rule('.btn')).toMatch(/--etoffe: var\(--lin2\); --fil: var\(--brun\)/);
+    expect(contrast(BRUN, token('lin2'))).toBeGreaterThanOrEqual(4.5);
   });
 
-  it('consigne de la main fantôme : ivoire sur verre sombre, même au-dessus de l’herbe claire', () => {
-    const r = rule('.guide-text');
-    const a = Number(/rgba\(12, 14, 28, ([\d.]+)\)/.exec(r)?.[1]);
-    const glass = [12, 14, 28].map((v, i) => v * a + (HERBE[i] as number) * (1 - a)) as Rgb;
-    expect(contrast(token('ivoire'), glass)).toBeGreaterThanOrEqual(4.5);
+  it('étoiles brodées : gagnée (rouille foncé) et à gagner (encre) lisibles sur le lin', () => {
+    expect(rule('.star')).toContain('color: var(--encre2)');
+    expect(rule('.star.on')).toContain('color: var(--rouille-fonce)');
+    expect(contrast(token('encre2'), LIN)).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(token('rouille-fonce'), LIN)).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it('consigne de la main fantôme : fil lin sur une banderole de laine opaque, quelle que soit la case dessous', () => {
+    const r = rule('.toast, .guide-text');
+    const bg = hex(/background-color: (#[0-9A-Fa-f]{6})/.exec(r)?.[1] ?? '');
+    expect(bg).toEqual(token('vert-fonce'));
+    expect(contrast(LIN, bg)).toBeGreaterThanOrEqual(4.5);
+    // Opaque : l'herbe claire ne passe pas au travers.
+    expect(solid(`rgba(${bg.join(',')},1)`, HERBE)).toEqual(bg);
+  });
+
+  it('aucune trace de l’ancien habillage (or, nuit, pastilles arrondies, flou plein écran)', () => {
+    expect(CSS).not.toMatch(/#F2B544|#FFD27A|#141A2E|Cinzel/i);
+    expect(CSS).not.toMatch(/backdrop-filter/);
+    expect(CSS).not.toMatch(/border-radius: (999|20|18|16|14|12)px/);
   });
 });

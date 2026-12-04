@@ -5,6 +5,7 @@ import { audio } from '../../audio/sfx';
 import { assetUrl } from '../../render/assets';
 import type { AppApi } from '../api';
 import { h, stars } from '../dom';
+import { ARMES, ecu } from '../habillage/ecu';
 import { icon } from '../icons';
 
 const OBJ: Record<MissionDef['objective']['type'], string> = {
@@ -14,10 +15,6 @@ const OBJ: Record<MissionDef['objective']['type'], string> = {
   atteindre: 'Atteindre le sommet',
   boss: 'Abattre le boss',
   detruire: 'Briser les noyaux',
-};
-
-const BIOME_NAME: Record<MissionDef['biome'], string> = {
-  foret: 'Forêt dorée', cote: 'Côte des falaises', marais: 'Marais des brumes', forge: 'Forges corrodées', citadelle: 'Citadelle de cuivre',
 };
 
 export function worldMapScreen(root: HTMLElement, app: AppApi): void {
@@ -32,9 +29,15 @@ export function worldMapScreen(root: HTMLElement, app: AppApi): void {
     app.selectedMission = m.id;
     const rec = d.missions[m.id];
     panel.innerHTML = '';
+    panel.dataset.biome = m.biome;
     panel.append(
-      h('div', { class: 'mp-biome' }, `${BIOME_NAME[m.biome]} · Mission ${m.index}`),
-      h('h2', { class: 'mp-name' }, m.name),
+      // Bannière héraldique de la mission : le chef aux couleurs de l'île, son écu, son nom brodé.
+      h(
+        'div',
+        { class: 'mp-chef' },
+        h('div', { class: 'mp-ecu', html: ecu(m.biome, 46) }),
+        h('div', { class: 'mp-titres' }, h('div', { class: 'mp-biome' }, `${ARMES[m.biome].nom} · Mission ${m.index}`), h('h2', { class: 'mp-name' }, m.name)),
+      ),
       h('div', { class: 'mp-stars', html: stars(rec?.stars ?? 0) }),
       h('p', { class: 'mp-pitch' }, m.pitch),
       h(

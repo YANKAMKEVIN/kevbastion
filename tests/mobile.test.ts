@@ -1,4 +1,5 @@
 // Appli Android : cohérence de la configuration, jeu construit autonome, icônes, bouton retour.
+import { CSS, STYLE_FILES } from './support/styles';
 import { describe, expect, it } from 'vitest';
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -62,7 +63,11 @@ describe('appli Android', () => {
 
   it('le jeu ne charge aucune police ni aucun script depuis Internet', () => {
     expect(read('index.html')).not.toMatch(/(src|href)="(https?:)?\/\//);
-    expect(read('src/styles.css')).not.toMatch(/@import\s+url\(\s*['"]?https?:/);
+    expect(STYLE_FILES.length).toBeGreaterThan(5);
+    expect(CSS).not.toMatch(/@import\s+(url\(\s*)?['"]?https?:/);
+    // Polices : seulement des fichiers du dépôt (woff2), jamais un service en ligne.
+    expect(CSS).not.toMatch(/fonts\.(googleapis|gstatic)/);
+    for (const [, f] of CSS.matchAll(/url\('(\.\.\/fonts\/[^']+)'\)/g)) expect(existsSync(join(ROOT, 'src/styles', f as string)), f).toBe(true);
   });
 
   it("icônes et écran de démarrage présents pour toutes les densités", () => {

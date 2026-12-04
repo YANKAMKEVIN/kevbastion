@@ -1,0 +1,59 @@
+/* Galon du haut des écrans (carte, campement) : laine verte, couture de lin, titre brodé. */
+.screen-top { position: relative; z-index: 2; display: flex; align-items: center; gap: 12px; padding: calc(8px + var(--safe-t)) 14px 16px; border-bottom: 4px solid var(--brun); box-shadow: 0 6px 14px rgba(0, 0, 0, 0.35); }
+.screen-top::after { content: ''; position: absolute; left: 0; right: 0; bottom: 3px; border-top: 2px dashed rgba(231, 222, 200, 0.6); }
+.screen-top h1 { margin: 0; flex: 1; font-family: var(--title); font-weight: 700; font-size: clamp(22px, 5.6vw, 30px); line-height: 1; color: var(--lin); }
+/* Ressources brodées sur de petites étiquettes de lin cousues au galon. */
+.wallet { display: flex; gap: 8px; font-weight: 900; }
+.wallet span { padding: 5px 10px; background-color: var(--lin); background-image: var(--trame-lin); color: var(--brun); outline: 1.5px dashed rgba(42, 38, 32, 0.5); outline-offset: -3px; white-space: nowrap; }
+
+/* Mobile */
+@media (max-width: 760px) {
+  .map-layout { flex-direction: column; padding: 12px 10px calc(10px + var(--safe-b)); gap: 12px; }
+  .map-canvas { width: 100%; }
+  .mission-panel { width: auto; flex: 1; min-height: 0; }
+  .mp-name { font-size: 24px; }
+  .marker { width: 34px; height: 39px; }
+  .mk-num { font-size: 17px; }
+  /* Écu visible de 34 × 39 px, zone de toucher étendue à 46 × 47 px (sans mordre sur l'écu voisin). */
+  .marker::before { content: ''; position: absolute; inset: -4px -6px; }
+  /* Deux rangées : fiche du héros (avec Attendre / Annuler à côté), puis compétences et fin du tour. */
+  .hud-bottom { flex-wrap: wrap; gap: 0 8px; padding: 10px 8px calc(6px + var(--safe-b)); }
+  .hud-bottom::after { content: ''; order: 2; flex-basis: 100%; height: 0; }
+  .hud-unit { order: 0; flex: 1 1 0; padding: 6px; }
+  .hud-minor { order: 1; }
+  .hud-actions { order: 3; flex: 1 1 0; min-width: 0; margin-top: 3px; }
+  .btn-end { order: 4; margin-top: 3px; min-width: 76px; font-size: 11px; }
+  .portrait-frame { width: 46px; height: 52px; }
+  .skill { width: 66px; padding: 5px 2px; }
+  .skill.minor { width: 58px; }
+  .hud-preview { bottom: 214px; right: 8px; }
+  .hero-grid { grid-template-columns: 1fr; }
+  .hc-portrait { width: 72px; height: 82px; }
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  .screen-top { padding-bottom: 12px; }
+  /* Une seule rangée : la fiche du héros cède la place aux boutons, tous visibles dès 568 px de large. */
+  .hud-bottom { flex-wrap: nowrap; padding-top: 10px; }
+  .hud-bottom::after { display: none; }
+  .hud-actions, .btn-end { margin-top: 0; }
+  .hud-actions, .hud-minor { order: 3; }
+  .hud-unit { flex: 1 1 0; min-width: 0; }
+  .hud-actions { flex: 0 1 auto; }
+  .skill { width: 60px; }
+  .skill.minor { width: 52px; }
+  .btn-end { min-width: 72px; }
+  .portrait-frame { width: 42px; height: 48px; }
+  .map-layout { padding-top: 10px; }
+  .map-canvas { width: min(100%, calc((100vh - 96px) * 16 / 9)); }
+  .mission-panel { width: 290px; }
+  /* Téléphone couché : les boutons restent visibles en bas du panneau et des fenêtres, le texte défile dessous. */
+  .mp-btns { position: sticky; bottom: -16px; margin: auto -16px -16px; padding: 10px 16px 16px; background-color: var(--lin); box-shadow: 0 -8px 8px var(--lin); }
+  .modal .modal-btns { position: sticky; bottom: -20px; margin: 12px -20px -20px; padding: 12px 20px 20px; background-color: var(--lin); box-shadow: 0 -8px 8px var(--lin); }
+}
+/* Le halo brun du focus passe devant l'ombre portée des étoffes. */
+button:focus-visible, select:focus-visible, input:focus-visible { box-shadow: 0 0 0 8px var(--brun); }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-delay: 0s !important; transition-duration: 0.01ms !important; }
+  /* Les mouvements au repos (étoffes au vent, Rouille qui respire, repères qui flottent) sont coupés net. */
+  .tenture-toile::before, .tenture-toile::after, .btn.title-go::after, .btn-end.pulse::after, .rouille-bords.respire, .marker.open:not(.done)::after, .marker.open:not(.done) .mk-num { animation: none !important; }
+}
